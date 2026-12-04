@@ -1,0 +1,27 @@
+# aegis.example.yaml
+#
+# DRAFT FORMAT. This may change before v0.3.0 (`aegis score`). Nothing reads
+# this file yet: `score` is not built yet.
+#
+# Copy to aegis.yaml and edit. aegis.yaml is git-ignored so real values stay local.
+
+# Settings for Mosca's inequality: the asset is at risk now if
+# (years data must stay secret) + (migration years) > (years until quantum).
+migration:
+  # Y: how many years you expect the migration to take.
+  years: 3
+
+  # Z: years until a quantum computer can break the algorithm.
+  # ASSUMPTION SET BY YOU, NOT A PREDICTION. aegis does not know this number.
+  # The value below is a placeholder; a documented default will be chosen at v0.3.0.
+  years_until_quantum: 10
+
+# Per asset or path pattern.
+assets:
+  - match: "services/payments/**"     # path pattern or asset name
+    secret_years: 15                  # X: years the data must stay secret
+    sensitivity: high                 # draft values: low | medium | high
+
+  - match: "docs/public/**"
+    secret_years: 0
+    sensitivity: low

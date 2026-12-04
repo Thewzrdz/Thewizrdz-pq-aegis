@@ -1,0 +1,23 @@
+# Binaries
+/aegis
+/aegis.exe
+*.exe
+*.test
+*.out
+dist/
+
+# Go
+vendor/
+go.work
+go.work.sum
+coverage.*
+*.coverprofile
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local config with real values
+aegis.yaml
