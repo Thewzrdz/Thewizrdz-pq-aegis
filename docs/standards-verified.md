@@ -10,7 +10,32 @@ Every claim here was checked against the listed source on the date shown. These 
 | Current stable Go is 1.27.4; `golang.org/x/crypto` is v0.59.0 (2026-11-11) | go.dev/VERSION and proxy.golang.org | 2026-12-04 |
 | `SSLSocket.group()` and `SSLContext.get_groups()` added in Python 3.15 | https://docs.python.org/3.15/library/ssl.html | 2026-12-04 |
 | `cryptography` is at 51.0.1 and has ML-DSA key types | PyPI and the cryptography changelog | 2026-12-04 |
+| TLS group `X25519MLKEM768` = 4588 (0x11EC), recommended "Y"; `SecP256r1MLKEM768` = 4587; `SecP384r1MLKEM1024` = 4589. Hard-coded in `src/check/tls.go` | IANA TLS Supported Groups registry (CSV export), https://www.iana.org/assignments/tls-parameters/tls-parameters-8.csv | 2026-12-04 |
+| X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 are the hybrid ML-KEM groups for TLS 1.3 (the IANA entries cite RFC 10024) | RFC 10024, https://www.rfc-editor.org/rfc/rfc10024.txt | 2026-12-04 |
+| Classical TLS groups `secp256r1` = 23, `secp384r1` = 24, `secp521r1` = 25, `x25519` = 29 | IANA TLS Supported Groups registry (same CSV as above) | 2026-12-04 |
+| SSH hybrid key exchange `mlkem768x25519-sha256`, `mlkem768nistp256-sha256`, `mlkem1024nistp384-sha384` | RFC 10042, https://www.rfc-editor.org/rfc/rfc10042.txt | 2026-12-04 |
+| SSH hybrid key exchange `sntrup761x25519-sha512`; the earlier name `sntrup761x25519-sha512@openssh.com` is an alias that should also be announced and accepted | RFC 9941 (text around "Some earlier implementations may implement this protocol only through the name sntrup761x25519-sha512@openssh.com"), https://www.rfc-editor.org/rfc/rfc9941.txt | 2026-12-04 |
+| OpenSSH uses `mlkem768x25519-sha256` by default for key agreement; `sntrup761x25519-sha512@openssh.com` was added as a hybrid method in earlier releases | OpenSSH release notes, https://www.openssh.com/releasenotes.html | 2026-12-04 |
+| SSH_MSG_KEXINIT is message number 20; layout is a 16-byte cookie, ten name-lists, a boolean, a uint32; unencrypted binary packet; receivers must handle packets up to 35000 bytes | RFC 4253 sections 6 and 7.1, https://www.rfc-editor.org/rfc/rfc4253.txt | 2026-12-04 |
+| SSH host key names `ssh-rsa`, `ssh-dss` | RFC 4253 section 6.6 | 2026-12-04 |
+| SSH host key names `ecdsa-sha2-nistp256` (and the `ecdsa-sha2-` family) | RFC 5656, https://www.rfc-editor.org/rfc/rfc5656.txt | 2026-12-04 |
+| SSH host key names `rsa-sha2-256`, `rsa-sha2-512` | RFC 8332, https://www.rfc-editor.org/rfc/rfc8332.txt | 2026-12-04 |
+| SSH host key names `ssh-ed25519`, `ssh-ed448` | RFC 8709, https://www.rfc-editor.org/rfc/rfc8709.txt | 2026-12-04 |
+| SSH host key names with the `x509v3-` prefix (`x509v3-ssh-dss`, `x509v3-ssh-rsa`, ...) | RFC 6187, https://www.rfc-editor.org/rfc/rfc6187.txt (table of contents) | 2026-12-04 |
+| OpenSSH security-key host key names `sk-ecdsa-sha2-nistp256@openssh.com`, `sk-ssh-ed25519@openssh.com` and their `-cert-v01@openssh.com` forms | OpenSSH PROTOCOL.u2f, https://raw.githubusercontent.com/openssh/openssh-portable/master/PROTOCOL.u2f | 2026-12-04 |
+| ML-DSA signature OIDs: `id-ml-dsa-44` = 2.16.840.1.101.3.4.3.17, `id-ml-dsa-65` = 2.16.840.1.101.3.4.3.18, `id-ml-dsa-87` = 2.16.840.1.101.3.4.3.19; parameters absent. Hard-coded in `src/check/tls.go` as the only OIDs counted as post-quantum | RFC 9881 section 2, https://www.rfc-editor.org/rfc/rfc9881.html (cites the NIST CSOR registration) | 2026-12-04 |
+| ML-DSA is NIST FIPS 204, status Final | https://csrc.nist.gov/pubs/fips/204/final | 2026-12-04 |
+| Names reserved for tests: names under `.invalid` can be assumed to return NXDOMAIN and applications may treat them as special | RFC 6761 section 6.4, https://www.rfc-editor.org/rfc/rfc6761.txt | 2026-12-04 |
 
 ## Rule
 
 Every algorithm name, group identifier and version number must be added to this table when it is first hard-coded in the project, with its primary source and the date it was verified.
+
+## Not verified
+
+These are used in the code or the docs but I did not confirm them against a primary source, so they are not in the table above.
+
+- The names `ssh-rsa-cert-v01@openssh.com`, `ecdsa-sha2-nistp256-cert-v01@openssh.com` and `ssh-ed25519-cert-v01@openssh.com` (OpenSSH certificate host keys). The code labels any name ending in `-cert-v01@openssh.com` as the classical type it wraps. The OpenSSH PROTOCOL.certkeys file could not be fetched (the raw GitHub URL returned 404). Only the `sk-` certificate names are covered by PROTOCOL.u2f above.
+- Any post-quantum SSH host key algorithm name. None is hard-coded; no SSH result is ever PQ-READY.
+- SLH-DSA (FIPS 205) certificate OIDs and ML-DSA composite/hybrid certificate OIDs. They are not in the code's post-quantum set, so a certificate using them is reported as `unknown` with its OID and cannot give PQ-READY.
+- Whether Go's `crypto/tls` can complete a handshake with a server that presents an ML-DSA certificate. No such server was available to test.

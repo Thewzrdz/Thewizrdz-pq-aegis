@@ -35,7 +35,7 @@ func TestVersion(t *testing.T) {
 }
 
 func TestStubsNotImplemented(t *testing.T) {
-	for _, c := range []string{"check", "scan", "score", "map"} {
+	for _, c := range []string{"scan", "score", "map"} {
 		code, out, errs := run(c, "example.com")
 		if code != 2 {
 			t.Errorf("%s: exit %d, want 2", c, code)

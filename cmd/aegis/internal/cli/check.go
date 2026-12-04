@@ -1,0 +1,176 @@
+package cli
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"strings"
+	"time"
+
+	"github.com/Thewzrdz/Thewizrdz-pq-aegis/src/check"
+)
+
+// Exit codes for "aegis check".
+const (
+	ExitThreshold = 1 // verdict at or worse than --fail-on
+	ExitUsage     = 2 // bad usage
+	ExitNotRun    = 3 // the check could not run
+)
+
+const checkUsage = `Usage: aegis check [flags] <host[:port]>
+
+Reports whether a TLS or SSH endpoint is post-quantum ready. It makes two
+ordinary TLS handshakes (or one SSH key exchange init read) and closes.
+Use only on systems you are authorized to assess.
+
+Flags:
+  --format table|json            output format (default table)
+  --fail-on not-ready|partial|never
+                                 exit 1 if the verdict is at or worse than this (default never)
+  --timeout 10s                  timeout for each connection attempt
+  --ssh                          check SSH instead of TLS (also the default for port 22)
+
+Exit codes: 0 ran, threshold not hit; 1 threshold hit; 2 usage error; 3 check could not run.
+`
+
+// splitArgs lets flags appear before or after the single target argument.
+func parseCheckArgs(fs *flag.FlagSet, args []string) ([]string, error) {
+	var pos []string
+	for {
+		if err := fs.Parse(args); err != nil {
+			return nil, err
+		}
+		rest := fs.Args()
+		if len(rest) == 0 {
+			return pos, nil
+		}
+		pos = append(pos, rest[0])
+		args = rest[1:]
+	}
+}
+
+func runCheck(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("aegis check", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	format := fs.String("format", "table", "")
+	failOn := fs.String("fail-on", "never", "")
+	timeout := fs.Duration("timeout", 10*time.Second, "")
+	ssh := fs.Bool("ssh", false, "")
+
+	for _, a := range args {
+		if a == "-h" || a == "--help" {
+			fmt.Fprint(stdout, checkUsage)
+			return ExitOK
+		}
+	}
+	pos, err := parseCheckArgs(fs, args)
+	if err != nil {
+		fmt.Fprintf(stderr, "aegis check: %v\n\n%s", err, checkUsage)
+		return ExitUsage
+	}
+	if len(pos) != 1 {
+		fmt.Fprintf(stderr, "aegis check: expected exactly one target (host[:port]), got %d\n\n%s", len(pos), checkUsage)
+		return ExitUsage
+	}
+	if *format != "table" && *format != "json" {
+		fmt.Fprintf(stderr, "aegis check: invalid --format %q (want table or json)\n", *format)
+		return ExitUsage
+	}
+	threshold, err := check.ParseFailOn(*failOn)
+	if err != nil {
+		fmt.Fprintf(stderr, "aegis check: %v\n", err)
+		return ExitUsage
+	}
+	if *timeout <= 0 {
+		fmt.Fprintf(stderr, "aegis check: --timeout must be positive\n")
+		return ExitUsage
+	}
+
+	res, err := check.Run(pos[0], check.Options{Timeout: *timeout, SSH: *ssh})
+	if err != nil {
+		ce, ok := err.(*check.CheckError)
+		if ok && ce.Kind == check.KindUsage {
+			fmt.Fprintf(stderr, "aegis check: %s\n", ce.Message)
+			return ExitUsage
+		}
+		if *format == "json" && res != nil {
+			writeJSON(stdout, res)
+		}
+		fmt.Fprintf(stderr, "aegis check: not checked: %s\n", err)
+		return ExitNotRun
+	}
+	if *format == "json" {
+		writeJSON(stdout, res)
+	} else {
+		writeTable(stdout, res)
+	}
+	if threshold.Exceeds(res.Verdict) {
+		return ExitThreshold
+	}
+	return ExitOK
+}
+
+func writeJSON(w io.Writer, res *check.Result) {
+	enc := json.NewEncoder(w)
+	enc.SetIndent("", "  ")
+	_ = enc.Encode(res)
+}
+
+func writeTable(w io.Writer, r *check.Result) {
+	p := func(format string, a ...any) { fmt.Fprintf(w, format+"\n", a...) }
+	p("Target:   %s (%s)", r.Target, strings.ToUpper(r.Protocol))
+	p("Verdict:  %s", r.Verdict)
+	p("Reason:   %s", r.VerdictReason)
+	p("Checked:  %s", r.CheckedAt.Format(time.RFC3339))
+	if t := r.TLS; t != nil {
+		p("")
+		writeHandshake(w, "Hybrid handshake (offered only X25519MLKEM768)", t.HybridHandshake)
+		writeHandshake(w, "Classical handshake (offered x25519, secp256r1, secp384r1, secp521r1)", t.ClassicalHandshake)
+		p("")
+		if c := t.Certificate; c != nil {
+			p("Leaf certificate")
+			p("  Subject:              %s", c.Subject)
+			p("  Issuer:               %s", c.Issuer)
+			p("  Signature algorithm:  %s", c.SignatureAlgorithm)
+			p("  Public key:           %s, %d bits", c.PublicKeyAlgorithm, c.PublicKeyBits)
+			p("  Expires:              %s%s", c.NotAfter.Format("2006-01-02"), map[bool]string{true: " (EXPIRED)"}[c.Expired])
+			if c.ChainVerified {
+				p("  Chain verified:       yes, for %s", r.Target.Host)
+			} else {
+				p("  Chain verified:       NO (%s)", c.ChainError)
+			}
+			p("  Classification:       %s", c.Classification)
+		} else {
+			p("Leaf certificate: not checked")
+		}
+	}
+	if s := r.SSH; s != nil {
+		p("")
+		p("Banner:  %s", s.Banner)
+		p("Key exchange algorithms offered (%d):", len(s.KexAlgorithms))
+		for _, k := range s.KexAlgorithms {
+			mark := ""
+			if check.IsHybridKex(k) {
+				mark = "   <- post-quantum hybrid"
+			}
+			p("  %s%s", k, mark)
+		}
+		p("Host key algorithms offered (%d):", len(s.HostKeyAlgorithms))
+		for _, h := range s.HostKeyAlgorithms {
+			p("  %s (%s)", h.Name, h.Classification)
+		}
+	}
+	for _, n := range r.Notes {
+		p("")
+		p("Note: %s", n)
+	}
+}
+
+func writeHandshake(w io.Writer, title string, h check.Handshake) {
+	if !h.Succeeded {
+		fmt.Fprintf(w, "%s: FAILED\n  %s\n", title, h.Error)
+		return
+	}
+	fmt.Fprintf(w, "%s: succeeded\n  Group: %s   Version: %s   Cipher suite: %s\n", title, h.NegotiatedGroup, h.TLSVersion, h.CipherSuite)
+}
