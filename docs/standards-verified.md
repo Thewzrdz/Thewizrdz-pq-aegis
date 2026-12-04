@@ -1,6 +1,6 @@
 # Verified standards
 
-Every claim here was checked against the listed source on the date shown. These rows are copied from the "Verified on 2026-12-04" table in [ADR 0001](adr/0001-language.md).
+Every claim here was checked against the listed source on the date shown. The first six rows come from the "Verified on 2026-12-04" table in [ADR 0001](adr/0001-language.md); the rest were added when `aegis check` was built.
 
 | Claim | Source | Date verified |
 |---|---|---|
