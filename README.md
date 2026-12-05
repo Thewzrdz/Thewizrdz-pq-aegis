@@ -4,13 +4,13 @@
 
 ## Status
 
-**Pre-release. Only `aegis check` works.** `scan`, `score` and `map` print "not implemented yet" and exit with code 2. `aegis version` and `aegis --help` also work. There is no tagged release yet.
+**Early release (v0.1.0). Only `aegis check` works.** `scan`, `score` and `map` print "not implemented yet" and exit with code 2. `aegis version` and `aegis --help` also work. The first tagged release is v0.1.0; it has no prebuilt binaries, so build from source.
 
 ## Milestones
 
 | Version | Milestone | State |
 |---|---|---|
-| v0.1.0 | `check`: tell whether an endpoint is post-quantum ready | built on a branch, not released |
+| v0.1.0 | `check`: tell whether an endpoint is post-quantum ready | released |
 | v0.2.0 | `scan`: build a crypto inventory (CBOM) from a path | not built yet |
 | v0.3.0 | `score`: rank findings by harvest-now-decrypt-later risk | not built yet |
 | v0.4.0 | `map`: turn ranked findings into a migration plan | not built yet |
