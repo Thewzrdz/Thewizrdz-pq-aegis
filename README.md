@@ -32,6 +32,8 @@ On Windows the binary is `aegis.exe`.
 
 ## Quick start: `aegis check`
 
+![Terminal recording: aegis check cloudflare.com reports PARTIAL, aegis check www.wikipedia.org reports NOT-READY, and the same check with --fail-on not-ready exits with code 1](docs/demo/aegis-check.gif)
+
 ```
 aegis check cloudflare.com
 aegis check --format json www.google.com
@@ -80,7 +82,7 @@ Flags: `--format table|json` (default table), `--fail-on not-ready|partial|never
 
 Exit codes: 0 ran and the threshold was not hit; 1 verdict at or worse than `--fail-on`; 2 usage error; 3 the check could not run.
 
-The JSON fields are documented in [docs/check-output.md](docs/check-output.md). Endpoints checked live while building this are recorded in [tests/fixtures/endpoints.md](tests/fixtures/endpoints.md). A demo recording has not been added yet.
+The JSON fields are documented in [docs/check-output.md](docs/check-output.md). Endpoints checked live while building this are recorded in [tests/fixtures/endpoints.md](tests/fixtures/endpoints.md). The recording at the top of this section shows three real runs; how it was made is in [docs/demo/README.md](docs/demo/README.md).
 
 ## Documentation
 
