@@ -19,13 +19,13 @@ const (
 
 const usage = `aegis finds quantum-vulnerable cryptography, ranks it by risk and plans migration.
 
-Status: pre-release. No subcommand is implemented yet.
+Status: pre-release. Only "check" is implemented.
 
 Usage:
   aegis <command> [arguments]
 
 Commands:
-  check     Report whether an endpoint is post-quantum ready (not built yet)
+  check     Report whether a TLS or SSH endpoint is post-quantum ready
   scan      Build a crypto inventory from a path (not built yet)
   score     Rank findings by harvest-now-decrypt-later risk (not built yet)
   map       Plan the migration for ranked findings (not built yet)
@@ -35,7 +35,7 @@ Commands:
 Use only on systems you are authorized to assess.
 `
 
-var stubs = map[string]bool{"check": true, "scan": true, "score": true, "map": true}
+var stubs = map[string]bool{"scan": true, "score": true, "map": true}
 
 // Run executes the aegis command with args (excluding the program name),
 // writing to stdout and stderr, and returns the process exit code.
@@ -52,6 +52,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	case cmd == "version" || cmd == "--version":
 		fmt.Fprintf(stdout, "aegis %s\n", Version)
 		return ExitOK
+	case cmd == "check":
+		return runCheck(args[1:], stdout, stderr)
 	case stubs[cmd]:
 		fmt.Fprintf(stderr, "aegis %s: not implemented yet\n", cmd)
 		return ExitNotReady

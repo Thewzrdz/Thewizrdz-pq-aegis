@@ -58,3 +58,5 @@ Not verified:
 ## Sign-off
 
 - [x] Approved by Sebastian, 2026-12-04
+
+Update 2026-12-04: Go 1.27.4 is installed on the build machine.
