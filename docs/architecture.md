@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | 1 | Discovery | crypto inventory scanner (`scan`) | this repo | not built yet |
 | 2 | Correlation | classifier (part of `scan`) | this repo | not built yet |
-| 3 | Validation | PQ readiness checker (`check`) | this repo | built, not released |
+| 3 | Validation | PQ readiness checker (`check`) | this repo | released in v0.1.0 |
 | 4 | Prioritization | harvest-now-decrypt-later scorer (`score`) | this repo | not built yet |
 | 5 | Remediation | migration mapper (`map`) plus patch drafter | `map` in this repo; patch drafter in the private repo | not built yet |
 | 6 | Approval gate | approval service | private repo | not in this repo |

@@ -9,7 +9,7 @@ import (
 
 // Version is the version string printed by "aegis version".
 // There is no release yet.
-const Version = "0.0.0-dev"
+const Version = "0.1.0"
 
 // Exit codes returned by Run.
 const (
