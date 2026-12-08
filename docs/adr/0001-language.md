@@ -60,3 +60,9 @@ Not verified:
 - [x] Approved by Sebastian, 2026-12-04
 
 Update 2026-12-04: Go 1.27.4 is installed on the build machine.
+
+Update 2026-12-08: the minimum is now Go 1.27.5 (`go 1.27.5` in `go.mod`), found in a code review of the v0.1.0 tree. The decision above stands; only the floor moved, for three reasons that were checked today.
+
+- Support window. The Go release policy says "Each major Go release is supported until there are two newer major releases" (https://go.dev/doc/devel/release). On 2026-12-08 the supported lines are 1.27 and 1.26, so the earlier floor of 1.25 was out of support. go1.27.5 was released on 2026-12-08 with security fixes to `encoding/json`, `encoding/json/v2`, `mime`, `mime/multipart` and `net/http`, and `https://go.dev/VERSION?m=text` returned go1.27.5. This tool encodes JSON.
+- Function. Go 1.27 added ML-DSA signatures to `crypto/tls` in TLS 1.3 (`MLDSA44`, `MLDSA65`, `MLDSA87` signature schemes) and added `crypto/mldsa` (https://go.dev/doc/go1.27). Before that, a Go client does not offer ML-DSA signature schemes, so `aegis check` built with an older toolchain cannot complete a handshake with an ML-DSA server and could never report `PQ-READY`. The end-to-end test in `src/check` needs 1.27 for the same reason.
+- Vulnerabilities. `govulncheck` v1.10.0 on 2026-12-08: a build with go1.27.0 reports 2 reachable standard library vulnerabilities (GO-2026-6809, fixed in crypto/x509 go1.27.3, and GO-2026-6607, fixed in crypto/tls go1.27.2); a build with go1.27.5 reports none. The vulnerability database was last modified on 2026-12-04, before go1.27.5, so the encoding/json fixes in 1.27.5 are not yet reflected in that result. CI now runs `govulncheck` and `staticcheck` on every change so the floor cannot drift again.

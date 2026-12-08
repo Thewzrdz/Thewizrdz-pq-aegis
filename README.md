@@ -18,7 +18,7 @@
 
 ## Build from source
 
-Requires Go 1.25 or newer.
+Requires Go 1.27.5 or newer. Go supports only the two newest major releases, so 1.25 and earlier are out of support, and `crypto/tls` can only sign and verify with ML-DSA certificates from Go 1.27, so a build with an older toolchain could never report `PQ-READY`. Go 1.27.5 also carries the standard library security fixes released on 2026-12-08. See [ADR 0001](docs/adr/0001-language.md).
 
 ```
 git clone https://github.com/Thewzrdz/Thewizrdz-pq-aegis.git
