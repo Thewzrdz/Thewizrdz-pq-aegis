@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 )
 
 // The repo uses only the standard library, so there is no JSON Schema library.
@@ -87,6 +88,8 @@ func (v *schemaValidator) walk(s map[string]any, val any, path string) {
 	if ref, ok := s["$ref"].(string); ok {
 		if t, ok := v.resolve(ref); ok {
 			v.walk(t, val, path)
+		} else {
+			v.fail(path, "cannot resolve $ref %s", ref)
 		}
 		return
 	}
@@ -129,9 +132,21 @@ func (v *schemaValidator) walk(s map[string]any, val any, path string) {
 		if n, ok := s["minLength"].(float64); ok && float64(len([]rune(x))) < n {
 			v.fail(path, "string shorter than %v", n)
 		}
+		if n, ok := s["maxLength"].(float64); ok && float64(len([]rune(x))) > n {
+			v.fail(path, "string longer than %v", n)
+		}
 		if p, ok := s["pattern"].(string); ok {
-			if re, err := regexp.Compile(p); err == nil && !re.MatchString(x) {
+			if re, err := regexp.Compile(p); err != nil {
+				v.fail(path, "schema pattern %s does not compile: %v", p, err)
+			} else if !re.MatchString(x) {
 				v.fail(path, "%q does not match %s", x, p)
+			}
+		}
+		// Only date-time is checked: it is the one format aegis output uses
+		// (metadata.timestamp and certificate validity dates).
+		if f, _ := s["format"].(string); f == "date-time" {
+			if _, err := time.Parse(time.RFC3339, x); err != nil {
+				v.fail(path, "%q is not an RFC 3339 date-time", x)
 			}
 		}
 	case float64:
@@ -144,6 +159,9 @@ func (v *schemaValidator) walk(s map[string]any, val any, path string) {
 	case []any:
 		if n, ok := s["minItems"].(float64); ok && float64(len(x)) < n {
 			v.fail(path, "fewer than %v items", n)
+		}
+		if n, ok := s["maxItems"].(float64); ok && float64(len(x)) > n {
+			v.fail(path, "more than %v items", n)
 		}
 		if it, ok := s["items"].(map[string]any); ok {
 			for i, e := range x {
