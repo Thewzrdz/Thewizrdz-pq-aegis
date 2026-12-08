@@ -73,16 +73,25 @@ Port 22, or `--ssh`, selects the SSH check. SSH output lists what the server **o
 
 | Verdict | Meaning |
 |---|---|
-| `PQ-READY` | TLS only: a hybrid key exchange was negotiated and the leaf certificate's key and signature use ML-DSA. Never produced for SSH, and not seen on any endpoint tried so far. |
+| `PQ-READY` | TLS only: a hybrid key exchange was negotiated, the leaf certificate's key and signature use ML-DSA, and that certificate verified for the host name against the trusted roots and is not expired. A self-signed or expired ML-DSA certificate gives `PARTIAL`. Never produced for SSH, and not seen on any endpoint tried so far. See [ADR 0003](docs/adr/0003-pq-ready-requires-trusted-certificate.md). |
 | `PARTIAL` | A hybrid key exchange works (TLS) or is offered (SSH), but the certificate or host keys are classical. This is the usual state today. |
 | `NOT-READY` | The hybrid-only TLS handshake failed, or the SSH server offers no hybrid key exchange. |
 | `NOT-CHECKED` | The check could not run (timeout, connection refused, DNS failure, not a TLS/SSH service). This is never a pass. |
 
-Flags: `--format table|json` (default table), `--fail-on not-ready|partial|never` (default never), `--timeout` (default 10s, per connection attempt), `--ssh`.
+Flags: `--format table|json` (default table), `--fail-on not-ready|partial|never` (default never), `--timeout` (default 10s, per connection attempt), `--ssh`, `--ca-file FILE` (PEM file of extra trust anchors, used in addition to the system roots, for a private CA; the output says when it was used).
 
 Exit codes: 0 ran and the threshold was not hit; 1 verdict at or worse than `--fail-on`; 2 usage error; 3 the check could not run.
 
 The JSON fields are documented in [docs/check-output.md](docs/check-output.md). Endpoints checked live while building this are recorded in [tests/fixtures/endpoints.md](tests/fixtures/endpoints.md). The recording at the top of this section shows three real runs; how it was made is in [docs/demo/README.md](docs/demo/README.md).
+
+## Known limitations
+
+These problems in `aegis check` were found in a code review and are not fixed yet.
+
+- The hybrid probe offers only X25519MLKEM768. A server that supports only SecP256r1MLKEM768 or SecP384r1MLKEM1024 is reported `NOT-READY` even though it does support a hybrid key exchange.
+- The two TLS handshakes look up the name and connect separately. Behind DNS round robin or a load balancer they can reach different servers, and the address that was checked is not shown.
+- `PQ-READY` looks at the leaf certificate only. A leaf with an ML-DSA key under an intermediate signed with RSA still counts, and `mixed` does not say which part of the certificate is classical.
+- There is no way to cancel a check from a library caller, and `--timeout` applies to each connection attempt. A TLS check makes up to two attempts, so it can take up to about twice `--timeout`; the SSH check makes one.
 
 ## Quick start: `aegis scan`
 
@@ -135,6 +144,7 @@ Exit codes: 0 scanned and the threshold was not hit; 1 a finding is at or worse 
 - [Verified standards](docs/standards-verified.md)
 - [Language decision](docs/adr/0001-language.md)
 - [`scan` design decisions](docs/adr/0002-scan-design.md)
+- [`PQ-READY` requires a trusted certificate](docs/adr/0003-pq-ready-requires-trusted-certificate.md)
 - [Example config (draft)](aegis.example.yaml)
 - [Security policy](SECURITY.md)
 
