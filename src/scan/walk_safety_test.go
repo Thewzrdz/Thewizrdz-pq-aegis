@@ -2,6 +2,7 @@ package scan
 
 import (
 	"errors"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -122,5 +123,19 @@ func TestReadEntryRejectsSwappedFile(t *testing.T) {
 	}
 	if _, err := readEntry(w.files[0], 100); !errors.Is(err, errChanged) {
 		t.Errorf("readEntry of a swapped file: %v, want errChanged", err)
+	}
+}
+
+// The largest possible cap still reads files. maxSize+1 overflowed to a
+// negative limit, so every file read as empty and the scan found nothing.
+func TestReadEntryWithMaximumCap(t *testing.T) {
+	root := t.TempDir()
+	put(t, root, "a.go", "h := md5.New()\n")
+	res, err := Run(root, Options{MaxFileSize: math.MaxInt64, Now: fixedNow})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Findings) != 1 {
+		t.Errorf("findings %+v, want the MD5 one", res.Findings)
 	}
 }
