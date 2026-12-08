@@ -51,7 +51,7 @@
     "ssh_config.*",
     "*.conf"
    ],
-   "pattern": "(?i)^\\s*(?:KexAlgorithms|HostKeyAlgorithms|Ciphers|PubkeyAcceptedAlgorithms|PubkeyAcceptedKeyTypes|HostbasedAcceptedAlgorithms|CASignatureAlgorithms)(?:\\s+|\\s*=\\s*)(\\S+)",
+   "pattern": "(?i)^\\s*(?:KexAlgorithms|HostKeyAlgorithms|Ciphers|PubkeyAcceptedAlgorithms|PubkeyAcceptedKeyTypes|HostbasedAcceptedAlgorithms|CASignatureAlgorithms)(?:\\s+|\\s*=\\s*)([^-\\s]\\S*)",
    "name_group": 1
   },
   {

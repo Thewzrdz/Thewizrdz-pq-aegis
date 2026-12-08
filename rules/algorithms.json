@@ -315,7 +315,15 @@
    "basis": "Generic Grover bound leaves 128-bit preimage resistance (project judgement, not a NIST statement)",
    "aliases": {
     "SHA256": "",
-    "SHA2256": "",
+    "SHA2256": ""
+   }
+  },
+  {
+   "family": "SHA3-256",
+   "primitive": "hash",
+   "classification": "quantum-resistant",
+   "basis": "Generic Grover bound (project judgement, not a NIST statement)",
+   "aliases": {
     "SHA3256": ""
    }
   },
@@ -326,7 +334,15 @@
    "basis": "Generic Grover bound (project judgement, not a NIST statement)",
    "aliases": {
     "SHA384": "",
-    "SHA2384": "",
+    "SHA2384": ""
+   }
+  },
+  {
+   "family": "SHA3-384",
+   "primitive": "hash",
+   "classification": "quantum-resistant",
+   "basis": "Generic Grover bound (project judgement, not a NIST statement)",
+   "aliases": {
     "SHA3384": ""
    }
   },
@@ -337,7 +353,15 @@
    "basis": "Generic Grover bound (project judgement, not a NIST statement)",
    "aliases": {
     "SHA512": "",
-    "SHA2512": "",
+    "SHA2512": ""
+   }
+  },
+  {
+   "family": "SHA3-512",
+   "primitive": "hash",
+   "classification": "quantum-resistant",
+   "basis": "Generic Grover bound (project judgement, not a NIST statement)",
+   "aliases": {
     "SHA3512": ""
    }
   }
