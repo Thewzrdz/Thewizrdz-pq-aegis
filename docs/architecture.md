@@ -4,8 +4,8 @@
 
 | # | Stage | Module | Repo | State |
 |---|---|---|---|---|
-| 1 | Discovery | crypto inventory scanner (`scan`) | this repo | built for v0.2.0, not yet released |
-| 2 | Correlation | classifier (part of `scan`) | this repo | built for v0.2.0, not yet released |
+| 1 | Discovery | crypto inventory scanner (`scan`) | this repo | released in v0.2.0 |
+| 2 | Correlation | classifier (part of `scan`) | this repo | released in v0.2.0 |
 | 3 | Validation | PQ readiness checker (`check`) | this repo | released in v0.1.0 |
 | 4 | Prioritization | harvest-now-decrypt-later scorer (`score`) | this repo | not built yet |
 | 5 | Remediation | migration mapper (`map`) plus patch drafter | `map` in this repo; patch drafter in the private repo | not built yet |
