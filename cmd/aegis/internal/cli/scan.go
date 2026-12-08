@@ -1,11 +1,15 @@
 package cli
 
 import (
+	"bytes"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"math"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -96,33 +100,35 @@ func runScan(args []string, stdout, stderr io.Writer) int {
 		return ExitUsage
 	}
 
+	if *output != "" {
+		if err := checkOutputPath(*output, pos[0]); err != nil {
+			fmt.Fprintf(stderr, "aegis scan: not scanned: %s\n", scan.Printable(oneLineErr(err)))
+			return ExitNotRun
+		}
+	}
+
 	res, err := scan.Run(pos[0], scan.Options{MaxFileSize: size, RulesDir: *rulesDir, DisplayRoot: pos[0], ToolVersion: Version})
 	if err != nil {
 		fmt.Fprintf(stderr, "aegis scan: not scanned: %s\n", scan.Printable(oneLineErr(err)))
 		return ExitNotRun
 	}
 
-	out := stdout
-	var f *os.File
-	if *output != "" {
-		f, err = os.Create(*output)
-		if err != nil {
-			fmt.Fprintf(stderr, "aegis scan: not scanned: cannot write %s\n", scan.Printable(oneLineErr(err)))
-			return ExitNotRun
-		}
-		out = f
-	}
+	// Render the whole report first: with -o, a failed write must not leave
+	// a truncated file where an older complete report used to be.
+	var buf bytes.Buffer
 	switch *format {
 	case "json":
-		err = scan.WriteJSON(out, res)
+		err = scan.WriteJSON(&buf, res)
 	case "cyclonedx":
-		err = scan.WriteCycloneDX(out, res, Version)
+		err = scan.WriteCycloneDX(&buf, res, Version)
 	default:
-		err = scan.WriteTable(out, res)
+		err = scan.WriteTable(&buf, res)
 	}
-	if f != nil {
-		if cerr := f.Close(); err == nil {
-			err = cerr
+	if err == nil {
+		if *output != "" {
+			err = writeFileAtomic(*output, buf.Bytes())
+		} else {
+			_, err = stdout.Write(buf.Bytes())
 		}
 	}
 	if err != nil {
@@ -136,3 +142,49 @@ func runScan(args []string, stdout, stderr io.Writer) int {
 }
 
 func oneLineErr(err error) string { return strings.Join(strings.Fields(err.Error()), " ") }
+
+// checkOutputPath refuses an --output that cannot be a report file: an
+// existing directory, or the very file being scanned (which the report
+// would overwrite). It runs before the scan so a large tree is not walked
+// for nothing.
+func checkOutputPath(output, root string) error {
+	st, err := os.Stat(output)
+	if errors.Is(err, fs.ErrNotExist) {
+		dir := filepath.Dir(output)
+		if dst, derr := os.Stat(dir); derr != nil || !dst.IsDir() {
+			return fmt.Errorf("cannot write %s: directory %s does not exist", output, dir)
+		}
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("cannot write %s: %w", output, err)
+	}
+	if st.IsDir() {
+		return fmt.Errorf("cannot write %s: it is a directory", output)
+	}
+	if rst, err := os.Stat(root); err == nil && os.SameFile(st, rst) {
+		return fmt.Errorf("cannot write %s: it is the file being scanned", output)
+	}
+	return nil
+}
+
+// writeFileAtomic writes data to a temporary file next to name and renames
+// it over name, so name holds either the old content or the whole report.
+// The file is created with mode 0600: the report quotes source lines.
+func writeFileAtomic(name string, data []byte) error {
+	tmp, err := os.CreateTemp(filepath.Dir(name), "."+filepath.Base(name)+".*.tmp")
+	if err != nil {
+		return err
+	}
+	_, err = tmp.Write(data)
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		err = os.Rename(tmp.Name(), name)
+	}
+	if err != nil {
+		os.Remove(tmp.Name())
+	}
+	return err
+}
