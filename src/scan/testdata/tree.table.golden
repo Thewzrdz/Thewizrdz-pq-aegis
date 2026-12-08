@@ -9,52 +9,52 @@ certs/ed25519.der               quantum-vulnerable  Ed25519            signature
 certs/request.csr:1             quantum-vulnerable  ECDSA-P-256        signature                 certificate request (CERTIFICATE REQUEST)
 certs/rsa2048.crt.pem:1         quantum-vulnerable  RSA-2048           signature                 certificate CN=aegis-test-rsa2048,O=aegis test fixtures (not real), signature SHA256-RSA, expires 2036-01-01
 certs/rsa3072.pub.pem:1         quantum-vulnerable  RSA-3072           public-key-encryption     public key (PUBLIC KEY)
-conf/nginx.conf:5               weakened            AES-128            symmetric-cipher          nginx-ssl-ciphers
-conf/nginx.conf:5               quantum-resistant   AES-256            symmetric-cipher          nginx-ssl-ciphers
-conf/nginx.conf:5               quantum-vulnerable  ECDH               key-exchange              nginx-ssl-ciphers
-conf/nginx.conf:5               quantum-vulnerable  ECDSA              signature                 nginx-ssl-ciphers
-conf/nginx.conf:5               quantum-vulnerable  RSA                public-key-encryption     nginx-ssl-ciphers
-conf/nginx.conf:5               quantum-resistant   SHA-256            hash                      nginx-ssl-ciphers
-conf/nginx.conf:5               quantum-resistant   SHA-384            hash                      nginx-ssl-ciphers
-conf/nginx.conf:6               quantum-vulnerable  ECDH-P-256         key-exchange              nginx-ssl-ecdh-curve
-conf/nginx.conf:6               quantum-vulnerable  X25519             key-exchange              nginx-ssl-ecdh-curve
-conf/nginx.conf:6               hybrid              X25519MLKEM768     key-exchange              nginx-ssl-ecdh-curve
+conf/nginx.conf:5               weakened            AES-128            symmetric-cipher          nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;
+conf/nginx.conf:5               quantum-resistant   AES-256            symmetric-cipher          nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;
+conf/nginx.conf:5               quantum-vulnerable  ECDH               key-exchange              nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;
+conf/nginx.conf:5               quantum-vulnerable  ECDSA              signature                 nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;
+conf/nginx.conf:5               quantum-vulnerable  RSA                public-key-encryption     nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;
+conf/nginx.conf:5               quantum-resistant   SHA-256            hash                      nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;
+conf/nginx.conf:5               quantum-resistant   SHA-384            hash                      nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;
+conf/nginx.conf:6               quantum-vulnerable  ECDH-P-256         key-exchange              nginx-ssl-ecdh-curve: ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;
+conf/nginx.conf:6               quantum-vulnerable  X25519             key-exchange              nginx-ssl-ecdh-curve: ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;
+conf/nginx.conf:6               hybrid              X25519MLKEM768     key-exchange              nginx-ssl-ecdh-curve: ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;
 conf/openssl.cnf:3              quantum-vulnerable  RSA-2048           public-key-encryption     openssl-cnf-default-bits: default_bits = 2048
-conf/openssl.cnf:4              quantum-resistant   SHA-256            hash                      openssl-cnf-default-md
-conf/sshd_config:2              quantum-vulnerable  DH                 key-exchange              sshd-algorithm-list
-conf/sshd_config:2              weakened            SHA-1              hash                      sshd-algorithm-list
-conf/sshd_config:2              quantum-vulnerable  X25519             key-exchange              sshd-algorithm-list
-conf/sshd_config:2              hybrid              X25519MLKEM768     key-exchange              sshd-algorithm-list
-conf/sshd_config:3              quantum-vulnerable  ECDSA-P-256        signature                 sshd-algorithm-list
-conf/sshd_config:3              quantum-vulnerable  Ed25519            signature                 sshd-algorithm-list
-conf/sshd_config:3              quantum-vulnerable  RSA                public-key-encryption     sshd-algorithm-list
-conf/sshd_config:4              weakened            AES-128            symmetric-cipher          sshd-algorithm-list
-conf/sshd_config:4              quantum-resistant   ChaCha20-Poly1305  authenticated-encryption  sshd-algorithm-list
-scripts/gen.sh:3                quantum-vulnerable  RSA-3072           public-key-encryption     shell-openssl-newkey-rsa: -newkey rsa:3072
-scripts/gen.sh:4                quantum-vulnerable  Ed25519            signature                 shell-ssh-keygen
-src/Crypto.java:7               quantum-vulnerable  RSA                public-key-encryption     java-keypairgenerator
-src/Crypto.java:8               unknown             AES                symmetric-cipher          java-cipher
-src/Crypto.java:9               weakened            3DES               symmetric-cipher          java-cipher
-src/app.js:3                    weakened            MD5                hash                      node-createhash
-src/app.js:4                    quantum-vulnerable  RSA-2048           public-key-encryption     node-generatekeypair
-src/app.js:5                    quantum-resistant   AES-256            symmetric-cipher          node-createcipheriv
-src/app.py:5                    quantum-vulnerable  RSA-4096           public-key-encryption     py-rsa-generate: rsa.generate_private_key(public_exponent=65537, key_size=4096
-src/app.py:6                    quantum-vulnerable  EC-P-384           unknown                   py-ec-generate: ec.generate_private_key(ec.SECP384R1
-src/app.py:7                    weakened            SHA-1              hash                      py-hashlib
-src/app.py:8                    weakened            MD5                hash                      py-hashlib-new
-src/main.go:19                  quantum-vulnerable  RSA-2048           public-key-encryption     go-rsa-generate: rsa.GenerateKey(rand.Reader, 2048
-src/main.go:21                  quantum-vulnerable  EC-P-256           unknown                   go-elliptic-curve: elliptic.P256()
-src/main.go:21                  quantum-vulnerable  ECDSA              signature                 go-ecdsa: ecdsa.GenerateKey(
-src/main.go:22                  quantum-vulnerable  Ed25519            signature                 go-ed25519: ed25519.GenerateKey(
-src/main.go:23                  unknown             AES                symmetric-cipher          go-aes: aes.NewCipher(
-src/main.go:24                  weakened            MD5                hash                      go-md5: md5.New(
-src/main.go:25                  weakened            SHA-1              hash                      go-sha1: sha1.New(
-src/main.go:26                  quantum-resistant   SHA-256            hash                      go-sha256: sha256.New(
-src/main.go:27                  post-quantum        ML-KEM-768         kem                       go-mlkem: mlkem.GenerateKey768(
-src/main.go:28                  quantum-vulnerable  X25519             key-exchange              go-tls-group
-src/main.go:28                  hybrid              X25519MLKEM768     key-exchange              go-tls-group
-src/tls.c:5                     quantum-vulnerable  RSA                public-key-encryption     openssl-evp-pkey
-src/tls.c:6                     weakened            SHA-1              hash                      openssl-evp-md
-src/tls.c:7                     weakened            AES-128            symmetric-cipher          openssl-evp-aes: EVP_aes_128_cbc(
+conf/openssl.cnf:4              quantum-resistant   SHA-256            hash                      openssl-cnf-default-md: default_md = sha256
+conf/sshd_config:2              quantum-vulnerable  DH                 key-exchange              sshd-algorithm-list: KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1
+conf/sshd_config:2              weakened            SHA-1              hash                      sshd-algorithm-list: KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1
+conf/sshd_config:2              quantum-vulnerable  X25519             key-exchange              sshd-algorithm-list: KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1
+conf/sshd_config:2              hybrid              X25519MLKEM768     key-exchange              sshd-algorithm-list: KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1
+conf/sshd_config:3              quantum-vulnerable  ECDSA-P-256        signature                 sshd-algorithm-list: HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256
+conf/sshd_config:3              quantum-vulnerable  Ed25519            signature                 sshd-algorithm-list: HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256
+conf/sshd_config:3              quantum-vulnerable  RSA                public-key-encryption     sshd-algorithm-list: HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256
+conf/sshd_config:4              weakened            AES-128            symmetric-cipher          sshd-algorithm-list: Ciphers chacha20-poly1305@openssh.com,aes128-ctr
+conf/sshd_config:4              quantum-resistant   ChaCha20-Poly1305  authenticated-encryption  sshd-algorithm-list: Ciphers chacha20-poly1305@openssh.com,aes128-ctr
+scripts/gen.sh:3                quantum-vulnerable  RSA-3072           public-key-encryption     shell-openssl-newkey-rsa: openssl req -x509 -newkey rsa:3072 -nodes -keyout k.pem -out c.pem
+scripts/gen.sh:4                quantum-vulnerable  Ed25519            signature                 shell-ssh-keygen: ssh-keygen -t ed25519 -f id
+src/Crypto.java:7               quantum-vulnerable  RSA                public-key-encryption     java-keypairgenerator: KeyPairGenerator kpg = KeyPairGenerator.getInstance("RSA");
+src/Crypto.java:8               unknown             AES                symmetric-cipher          java-cipher: Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+src/Crypto.java:9               weakened            3DES               symmetric-cipher          java-cipher: Cipher d = Cipher.getInstance("DESede/CBC/PKCS5Padding");
+src/app.js:3                    weakened            MD5                hash                      node-createhash: const h = crypto.createHash('md5');
+src/app.js:4                    quantum-vulnerable  RSA-2048           public-key-encryption     node-generatekeypair: const kp = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+src/app.js:5                    quantum-resistant   AES-256            symmetric-cipher          node-createcipheriv: const c = crypto.createCipheriv('aes-256-gcm', key, iv);
+src/app.py:5                    quantum-vulnerable  RSA-4096           public-key-encryption     py-rsa-generate: key = rsa.generate_private_key(public_exponent=65537, key_size=4096)
+src/app.py:6                    quantum-vulnerable  EC-P-384           unknown                   py-ec-generate: ec_key = ec.generate_private_key(ec.SECP384R1())
+src/app.py:7                    weakened            SHA-1              hash                      py-hashlib: digest = hashlib.sha1(b"data").hexdigest()
+src/app.py:8                    weakened            MD5                hash                      py-hashlib-new: other = hashlib.new("md5")
+src/main.go:19                  quantum-vulnerable  RSA-2048           public-key-encryption     go-rsa-generate: k, _ := rsa.GenerateKey(rand.Reader, 2048)
+src/main.go:21                  quantum-vulnerable  EC-P-256           unknown                   go-elliptic-curve: _, _ = ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+src/main.go:21                  quantum-vulnerable  ECDSA              signature                 go-ecdsa: _, _ = ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+src/main.go:22                  quantum-vulnerable  Ed25519            signature                 go-ed25519: _, _, _ = ed25519.GenerateKey(rand.Reader)
+src/main.go:23                  unknown             AES                symmetric-cipher          go-aes: _, _ = aes.NewCipher(nil)
+src/main.go:24                  weakened            MD5                hash                      go-md5: _ = md5.New()
+src/main.go:25                  weakened            SHA-1              hash                      go-sha1: _ = sha1.New()
+src/main.go:26                  quantum-resistant   SHA-256            hash                      go-sha256: _ = sha256.New()
+src/main.go:27                  post-quantum        ML-KEM-768         kem                       go-mlkem: _, _ = mlkem.GenerateKey768()
+src/main.go:28                  quantum-vulnerable  X25519             key-exchange              go-tls-group: _ = tls.Config{CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519}}
+src/main.go:28                  hybrid              X25519MLKEM768     key-exchange              go-tls-group: _ = tls.Config{CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519}}
+src/tls.c:5                     quantum-vulnerable  RSA                public-key-encryption     openssl-evp-pkey: EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_RSA, NULL);
+src/tls.c:6                     weakened            SHA-1              hash                      openssl-evp-md: const EVP_MD *md = EVP_sha1();
+src/tls.c:7                     weakened            AES-128            symmetric-cipher          openssl-evp-aes: const EVP_CIPHER *c = EVP_aes_128_cbc();
 
 Pattern matching on file contents, not data-flow analysis: see docs/scan-output.md for limits.

@@ -145,7 +145,7 @@
       "primitive": "symmetric-cipher",
       "classification": "weakened",
       "rule": "nginx-ssl-ciphers",
-      "evidence": "AES"
+      "evidence": "ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
     },
     {
       "kind": "config",
@@ -156,7 +156,7 @@
       "primitive": "symmetric-cipher",
       "classification": "quantum-resistant",
       "rule": "nginx-ssl-ciphers",
-      "evidence": "AES"
+      "evidence": "ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
     },
     {
       "kind": "config",
@@ -166,7 +166,7 @@
       "primitive": "key-exchange",
       "classification": "quantum-vulnerable",
       "rule": "nginx-ssl-ciphers",
-      "evidence": "ECDH"
+      "evidence": "ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
     },
     {
       "kind": "config",
@@ -176,7 +176,7 @@
       "primitive": "signature",
       "classification": "quantum-vulnerable",
       "rule": "nginx-ssl-ciphers",
-      "evidence": "ECDSA"
+      "evidence": "ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
     },
     {
       "kind": "config",
@@ -186,7 +186,7 @@
       "primitive": "public-key-encryption",
       "classification": "quantum-vulnerable",
       "rule": "nginx-ssl-ciphers",
-      "evidence": "RSA"
+      "evidence": "ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
     },
     {
       "kind": "config",
@@ -196,7 +196,7 @@
       "primitive": "hash",
       "classification": "quantum-resistant",
       "rule": "nginx-ssl-ciphers",
-      "evidence": "SHA-256"
+      "evidence": "ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
     },
     {
       "kind": "config",
@@ -206,7 +206,7 @@
       "primitive": "hash",
       "classification": "quantum-resistant",
       "rule": "nginx-ssl-ciphers",
-      "evidence": "SHA-384"
+      "evidence": "ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
     },
     {
       "kind": "config",
@@ -217,7 +217,7 @@
       "primitive": "key-exchange",
       "classification": "quantum-vulnerable",
       "rule": "nginx-ssl-ecdh-curve",
-      "evidence": "ECDH"
+      "evidence": "ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;"
     },
     {
       "kind": "config",
@@ -227,7 +227,7 @@
       "primitive": "key-exchange",
       "classification": "quantum-vulnerable",
       "rule": "nginx-ssl-ecdh-curve",
-      "evidence": "X25519"
+      "evidence": "ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;"
     },
     {
       "kind": "config",
@@ -237,7 +237,7 @@
       "primitive": "key-exchange",
       "classification": "hybrid",
       "rule": "nginx-ssl-ecdh-curve",
-      "evidence": "X25519MLKEM768"
+      "evidence": "ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;"
     },
     {
       "kind": "config",
@@ -258,7 +258,7 @@
       "primitive": "hash",
       "classification": "quantum-resistant",
       "rule": "openssl-cnf-default-md",
-      "evidence": "SHA-256"
+      "evidence": "default_md = sha256"
     },
     {
       "kind": "config",
@@ -268,7 +268,7 @@
       "primitive": "key-exchange",
       "classification": "quantum-vulnerable",
       "rule": "sshd-algorithm-list",
-      "evidence": "DH"
+      "evidence": "KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1"
     },
     {
       "kind": "config",
@@ -278,7 +278,7 @@
       "primitive": "hash",
       "classification": "weakened",
       "rule": "sshd-algorithm-list",
-      "evidence": "SHA-1"
+      "evidence": "KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1"
     },
     {
       "kind": "config",
@@ -288,7 +288,7 @@
       "primitive": "key-exchange",
       "classification": "quantum-vulnerable",
       "rule": "sshd-algorithm-list",
-      "evidence": "X25519"
+      "evidence": "KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1"
     },
     {
       "kind": "config",
@@ -298,7 +298,7 @@
       "primitive": "key-exchange",
       "classification": "hybrid",
       "rule": "sshd-algorithm-list",
-      "evidence": "X25519MLKEM768"
+      "evidence": "KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1"
     },
     {
       "kind": "config",
@@ -309,7 +309,7 @@
       "primitive": "signature",
       "classification": "quantum-vulnerable",
       "rule": "sshd-algorithm-list",
-      "evidence": "ECDSA"
+      "evidence": "HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256"
     },
     {
       "kind": "config",
@@ -319,7 +319,7 @@
       "primitive": "signature",
       "classification": "quantum-vulnerable",
       "rule": "sshd-algorithm-list",
-      "evidence": "Ed25519"
+      "evidence": "HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256"
     },
     {
       "kind": "config",
@@ -329,7 +329,7 @@
       "primitive": "public-key-encryption",
       "classification": "quantum-vulnerable",
       "rule": "sshd-algorithm-list",
-      "evidence": "RSA"
+      "evidence": "HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256"
     },
     {
       "kind": "config",
@@ -340,7 +340,7 @@
       "primitive": "symmetric-cipher",
       "classification": "weakened",
       "rule": "sshd-algorithm-list",
-      "evidence": "AES"
+      "evidence": "Ciphers chacha20-poly1305@openssh.com,aes128-ctr"
     },
     {
       "kind": "config",
@@ -350,7 +350,7 @@
       "primitive": "authenticated-encryption",
       "classification": "quantum-resistant",
       "rule": "sshd-algorithm-list",
-      "evidence": "ChaCha20-Poly1305"
+      "evidence": "Ciphers chacha20-poly1305@openssh.com,aes128-ctr"
     },
     {
       "kind": "code",
@@ -361,7 +361,7 @@
       "primitive": "public-key-encryption",
       "classification": "quantum-vulnerable",
       "rule": "shell-openssl-newkey-rsa",
-      "evidence": "-newkey rsa:3072"
+      "evidence": "openssl req -x509 -newkey rsa:3072 -nodes -keyout k.pem -out c.pem"
     },
     {
       "kind": "code",
@@ -371,7 +371,7 @@
       "primitive": "signature",
       "classification": "quantum-vulnerable",
       "rule": "shell-ssh-keygen",
-      "evidence": "Ed25519"
+      "evidence": "ssh-keygen -t ed25519 -f id"
     },
     {
       "kind": "code",
@@ -381,7 +381,7 @@
       "primitive": "public-key-encryption",
       "classification": "quantum-vulnerable",
       "rule": "java-keypairgenerator",
-      "evidence": "RSA"
+      "evidence": "KeyPairGenerator kpg = KeyPairGenerator.getInstance(\"RSA\");"
     },
     {
       "kind": "code",
@@ -391,7 +391,7 @@
       "primitive": "symmetric-cipher",
       "classification": "unknown",
       "rule": "java-cipher",
-      "evidence": "AES"
+      "evidence": "Cipher c = Cipher.getInstance(\"AES/GCM/NoPadding\");"
     },
     {
       "kind": "code",
@@ -401,7 +401,7 @@
       "primitive": "symmetric-cipher",
       "classification": "weakened",
       "rule": "java-cipher",
-      "evidence": "3DES"
+      "evidence": "Cipher d = Cipher.getInstance(\"DESede/CBC/PKCS5Padding\");"
     },
     {
       "kind": "code",
@@ -411,7 +411,7 @@
       "primitive": "hash",
       "classification": "weakened",
       "rule": "node-createhash",
-      "evidence": "MD5"
+      "evidence": "const h = crypto.createHash('md5');"
     },
     {
       "kind": "code",
@@ -422,7 +422,7 @@
       "primitive": "public-key-encryption",
       "classification": "quantum-vulnerable",
       "rule": "node-generatekeypair",
-      "evidence": "RSA"
+      "evidence": "const kp = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });"
     },
     {
       "kind": "code",
@@ -433,7 +433,7 @@
       "primitive": "symmetric-cipher",
       "classification": "quantum-resistant",
       "rule": "node-createcipheriv",
-      "evidence": "AES"
+      "evidence": "const c = crypto.createCipheriv('aes-256-gcm', key, iv);"
     },
     {
       "kind": "code",
@@ -444,7 +444,7 @@
       "primitive": "public-key-encryption",
       "classification": "quantum-vulnerable",
       "rule": "py-rsa-generate",
-      "evidence": "rsa.generate_private_key(public_exponent=65537, key_size=4096"
+      "evidence": "key = rsa.generate_private_key(public_exponent=65537, key_size=4096)"
     },
     {
       "kind": "code",
@@ -455,7 +455,7 @@
       "primitive": "unknown",
       "classification": "quantum-vulnerable",
       "rule": "py-ec-generate",
-      "evidence": "ec.generate_private_key(ec.SECP384R1"
+      "evidence": "ec_key = ec.generate_private_key(ec.SECP384R1())"
     },
     {
       "kind": "code",
@@ -465,7 +465,7 @@
       "primitive": "hash",
       "classification": "weakened",
       "rule": "py-hashlib",
-      "evidence": "SHA-1"
+      "evidence": "digest = hashlib.sha1(b\"data\").hexdigest()"
     },
     {
       "kind": "code",
@@ -475,7 +475,7 @@
       "primitive": "hash",
       "classification": "weakened",
       "rule": "py-hashlib-new",
-      "evidence": "MD5"
+      "evidence": "other = hashlib.new(\"md5\")"
     },
     {
       "kind": "code",
@@ -486,7 +486,7 @@
       "primitive": "public-key-encryption",
       "classification": "quantum-vulnerable",
       "rule": "go-rsa-generate",
-      "evidence": "rsa.GenerateKey(rand.Reader, 2048"
+      "evidence": "k, _ := rsa.GenerateKey(rand.Reader, 2048)"
     },
     {
       "kind": "code",
@@ -497,7 +497,7 @@
       "primitive": "unknown",
       "classification": "quantum-vulnerable",
       "rule": "go-elliptic-curve",
-      "evidence": "elliptic.P256()"
+      "evidence": "_, _ = ecdsa.GenerateKey(elliptic.P256(), rand.Reader)"
     },
     {
       "kind": "code",
@@ -507,7 +507,7 @@
       "primitive": "signature",
       "classification": "quantum-vulnerable",
       "rule": "go-ecdsa",
-      "evidence": "ecdsa.GenerateKey("
+      "evidence": "_, _ = ecdsa.GenerateKey(elliptic.P256(), rand.Reader)"
     },
     {
       "kind": "code",
@@ -517,7 +517,7 @@
       "primitive": "signature",
       "classification": "quantum-vulnerable",
       "rule": "go-ed25519",
-      "evidence": "ed25519.GenerateKey("
+      "evidence": "_, _, _ = ed25519.GenerateKey(rand.Reader)"
     },
     {
       "kind": "code",
@@ -527,7 +527,7 @@
       "primitive": "symmetric-cipher",
       "classification": "unknown",
       "rule": "go-aes",
-      "evidence": "aes.NewCipher("
+      "evidence": "_, _ = aes.NewCipher(nil)"
     },
     {
       "kind": "code",
@@ -537,7 +537,7 @@
       "primitive": "hash",
       "classification": "weakened",
       "rule": "go-md5",
-      "evidence": "md5.New("
+      "evidence": "_ = md5.New()"
     },
     {
       "kind": "code",
@@ -547,7 +547,7 @@
       "primitive": "hash",
       "classification": "weakened",
       "rule": "go-sha1",
-      "evidence": "sha1.New("
+      "evidence": "_ = sha1.New()"
     },
     {
       "kind": "code",
@@ -557,7 +557,7 @@
       "primitive": "hash",
       "classification": "quantum-resistant",
       "rule": "go-sha256",
-      "evidence": "sha256.New("
+      "evidence": "_ = sha256.New()"
     },
     {
       "kind": "code",
@@ -568,7 +568,7 @@
       "primitive": "kem",
       "classification": "post-quantum",
       "rule": "go-mlkem",
-      "evidence": "mlkem.GenerateKey768("
+      "evidence": "_, _ = mlkem.GenerateKey768()"
     },
     {
       "kind": "code",
@@ -578,7 +578,7 @@
       "primitive": "key-exchange",
       "classification": "quantum-vulnerable",
       "rule": "go-tls-group",
-      "evidence": "X25519"
+      "evidence": "_ = tls.Config{CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519}}"
     },
     {
       "kind": "code",
@@ -588,7 +588,7 @@
       "primitive": "key-exchange",
       "classification": "hybrid",
       "rule": "go-tls-group",
-      "evidence": "X25519MLKEM768"
+      "evidence": "_ = tls.Config{CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519}}"
     },
     {
       "kind": "code",
@@ -598,7 +598,7 @@
       "primitive": "public-key-encryption",
       "classification": "quantum-vulnerable",
       "rule": "openssl-evp-pkey",
-      "evidence": "RSA"
+      "evidence": "EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_RSA, NULL);"
     },
     {
       "kind": "code",
@@ -608,7 +608,7 @@
       "primitive": "hash",
       "classification": "weakened",
       "rule": "openssl-evp-md",
-      "evidence": "SHA-1"
+      "evidence": "const EVP_MD *md = EVP_sha1();"
     },
     {
       "kind": "code",
@@ -619,7 +619,7 @@
       "primitive": "symmetric-cipher",
       "classification": "weakened",
       "rule": "openssl-evp-aes",
-      "evidence": "EVP_aes_128_cbc("
+      "evidence": "const EVP_CIPHER *c = EVP_aes_128_cbc();"
     }
   ],
   "warnings": []

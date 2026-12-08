@@ -86,7 +86,11 @@ func (rs *RuleSet) scanFile(rel string, data []byte, now time.Time) (fs []Findin
 		f, w := rs.scanPEM(rel, data, now)
 		fs, warns = append(fs, f...), append(warns, w...)
 	}
-	fs = append(fs, rs.applyRules(rel, string(data))...)
+	text := string(data)
+	fs = append(fs, rs.applyRules(rel, text)...)
+	if w := longLineWarning(rel, text); w != "" {
+		warns = append(warns, w)
+	}
 	return fs, warns, true
 }
 
