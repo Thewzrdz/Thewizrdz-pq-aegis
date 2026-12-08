@@ -3,6 +3,7 @@ package scan
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path"
@@ -75,9 +76,9 @@ func LoadRules(extraDir string) (*RuleSet, error) {
 			if n == "algorithms.json" {
 				continue
 			}
-			b, err := fs.ReadFile(fsys, n)
+			b, err := readRuleFile(fsys, n)
 			if err != nil {
-				return nil, err
+				return nil, fmt.Errorf("rules directory: %w", err)
 			}
 			if err := rs.add(n, b); err != nil {
 				return nil, err
@@ -86,6 +87,36 @@ func LoadRules(extraDir string) (*RuleSet, error) {
 	}
 	sort.SliceStable(rs.Rules, func(i, j int) bool { return rs.Rules[i].ID < rs.Rules[j].ID })
 	return rs, nil
+}
+
+// maxRuleFileSize caps one --rules file. The built-in files are about
+// 20 KB; a file a thousand times larger is a mistake, not a rule set.
+const maxRuleFileSize = 1 << 20
+
+// readRuleFile reads one --rules file, refusing anything that is not a
+// regular file or is larger than maxRuleFileSize, without reading past the
+// cap. A FIFO named x.json would otherwise block the scan forever.
+func readRuleFile(fsys fs.FS, name string) ([]byte, error) {
+	f, err := fsys.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !st.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s: not a regular file", name)
+	}
+	b, err := io.ReadAll(io.LimitReader(f, maxRuleFileSize+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(b) > maxRuleFileSize {
+		return nil, fmt.Errorf("%s: larger than %d bytes", name, maxRuleFileSize)
+	}
+	return b, nil
 }
 
 func (rs *RuleSet) add(file string, data []byte) error {
@@ -97,6 +128,9 @@ func (rs *RuleSet) add(file string, data []byte) error {
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&f); err != nil {
 		return fmt.Errorf("%s: %w", file, err)
+	}
+	if dec.More() {
+		return fmt.Errorf("%s: data after the JSON object", file)
 	}
 	if f.SchemaVersion != "1" {
 		return fmt.Errorf("%s: unsupported schema_version %q", file, f.SchemaVersion)
