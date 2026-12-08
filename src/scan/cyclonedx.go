@@ -96,8 +96,12 @@ var cdxPrimitive = map[string]string{
 }
 
 // mldsaQuantumLevel is the NIST security category of each ML-DSA parameter
-// set, from NIST IR 8547 (see docs/standards-verified.md).
+// set, from FIPS 204 table 1 (see docs/standards-verified.md).
 var mldsaQuantumLevel = map[string]int{"44": 2, "65": 3, "87": 5}
+
+// keySizeInBits lists the families whose numeric parameter is a key size in
+// bits.
+var keySizeInBits = map[string]bool{"RSA": true, "DSA": true, "DH": true}
 
 func algRef(family, param string) string { return "alg:" + algName(family, param) }
 
@@ -189,8 +193,11 @@ func WriteCycloneDX(w io.Writer, r *Result, toolVersion string) error {
 			if f.Algorithm != "unknown" {
 				algRefStr = ensureAlg(f.Algorithm, f.Parameter, f.Primitive, f.Classification).BOMRef
 			}
+			// size is a length in bits. The parameter is one only for
+			// RSA, DSA and DH; for ML-DSA and ML-KEM it names a parameter
+			// set ("65" is not a 65-bit key).
 			size := 0
-			if n, err := strconv.Atoi(f.Parameter); err == nil {
+			if n, err := strconv.Atoi(f.Parameter); err == nil && keySizeInBits[f.Algorithm] {
 				size = n
 			}
 			cc := &cdxComponent{
