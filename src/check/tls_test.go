@@ -215,7 +215,11 @@ func TestTLSVerdict(t *testing.T) {
 		d    TLSDetails
 		want Verdict
 	}{
-		{"pq cert", TLSDetails{HybridHandshake: hyb, HybridNegotiated: true, Certificate: &Certificate{Classification: ClassPostQuantum}}, PQReady},
+		{"pq cert, verified chain, not expired", TLSDetails{HybridHandshake: hyb, HybridNegotiated: true, Certificate: &Certificate{Classification: ClassPostQuantum, ChainVerified: true}}, PQReady},
+		// H1: an ML-DSA leaf only counts when a client would trust it.
+		{"pq cert, chain not verified", TLSDetails{HybridHandshake: hyb, HybridNegotiated: true, Certificate: &Certificate{Classification: ClassPostQuantum, ChainError: "x509: certificate signed by unknown authority"}}, Partial},
+		{"pq cert, expired", TLSDetails{HybridHandshake: hyb, HybridNegotiated: true, Certificate: &Certificate{Classification: ClassPostQuantum, ChainVerified: true, Expired: true}}, Partial},
+		{"pq cert, expired and not verified", TLSDetails{HybridHandshake: hyb, HybridNegotiated: true, Certificate: &Certificate{Classification: ClassPostQuantum, Expired: true}}, Partial},
 		{"classical cert", TLSDetails{HybridHandshake: hyb, HybridNegotiated: true, Certificate: &Certificate{Classification: ClassClassical}}, Partial},
 		{"mixed cert", TLSDetails{HybridHandshake: hyb, HybridNegotiated: true, Certificate: &Certificate{Classification: ClassMixed}}, Partial},
 		{"unknown cert", TLSDetails{HybridHandshake: hyb, HybridNegotiated: true, Certificate: &Certificate{Classification: ClassUnknown}}, Partial},
