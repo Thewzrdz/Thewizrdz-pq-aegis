@@ -152,3 +152,56 @@ func TestParseSizeRejectsBadAndOverflowingSizes(t *testing.T) {
 		t.Errorf("overflowing --max-file-size: exit %d, want 2", code)
 	}
 }
+
+// --output must never destroy the input: pointing it at the file being
+// scanned is refused and the file is left as it was. On main the report
+// silently replaced the scanned file.
+func TestScanOutputRefusesTheScannedFile(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "a.go")
+	const body = "package a\n\nvar h = md5.New()\n"
+	if err := os.WriteFile(src, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, _ := run("scan", "-o", src, src); code != 3 {
+		t.Errorf("exit %d, want 3", code)
+	}
+	if b, _ := os.ReadFile(src); string(b) != body {
+		t.Errorf("scanned file was overwritten: %q", b)
+	}
+}
+
+// An --output that is a directory, or in a directory that does not exist,
+// is refused before the scan runs, and nothing is written.
+func TestScanOutputBadPaths(t *testing.T) {
+	dir := t.TempDir()
+	for _, o := range []string{dir, filepath.Join(dir, "missing", "x.json")} {
+		code, out, errs := run("scan", "-o", o, fixtureTree)
+		if code != 3 || out != "" || !strings.Contains(errs, "not scanned") {
+			t.Errorf("-o %s: exit %d, stdout %q, stderr %q", o, code, out, errs)
+		}
+	}
+	if ents, _ := os.ReadDir(dir); len(ents) != 0 {
+		t.Errorf("left files behind: %v", ents)
+	}
+}
+
+// Rewriting an existing report replaces it whole and leaves no temporary
+// file behind.
+func TestScanOutputReplacesAtomically(t *testing.T) {
+	dir := t.TempDir()
+	dst := filepath.Join(dir, "r.json")
+	if err := os.WriteFile(dst, []byte(strings.Repeat("x", 1<<20)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, errs := run("scan", "--format", "json", "-o", dst, fixtureTree); code != 0 {
+		t.Fatalf("exit %d: %s", code, errs)
+	}
+	b, _ := os.ReadFile(dst)
+	if !json.Valid(b) {
+		t.Errorf("report is not valid JSON (%d bytes)", len(b))
+	}
+	if ents, _ := os.ReadDir(dir); len(ents) != 1 {
+		t.Errorf("directory holds %d entries, want only the report", len(ents))
+	}
+}
