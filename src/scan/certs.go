@@ -2,6 +2,7 @@ package scan
 
 import (
 	"bytes"
+	//lint:ignore SA1019 scan must recognise DSA keys found on disk; it never generates or uses them.
 	"crypto/dsa"
 	"crypto/ecdh"
 	"crypto/ecdsa"
