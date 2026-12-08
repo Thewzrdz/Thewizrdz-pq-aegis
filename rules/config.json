@@ -1,0 +1,99 @@
+{
+ "schema_version": "1",
+ "rules": [
+  {
+   "id": "nginx-ssl-ciphers",
+   "description": "nginx or Apache TLS cipher list",
+   "kind": "config",
+   "files": [
+    "*.conf",
+    "nginx*",
+    "httpd*",
+    "apache*"
+   ],
+   "pattern": "(?i)^\\s*(?:ssl_ciphers|SSLCipherSuite|ssl_ciphersuites)\\s+([^;#\\n]+)",
+   "name_group": 1
+  },
+  {
+   "id": "nginx-ssl-ecdh-curve",
+   "description": "nginx ssl_ecdh_curve (key exchange groups)",
+   "kind": "config",
+   "files": [
+    "*.conf",
+    "nginx*",
+    "httpd*",
+    "apache*"
+   ],
+   "pattern": "(?i)^\\s*ssl_ecdh_curve\\s+([^;#\\n]+)",
+   "name_group": 1
+  },
+  {
+   "id": "tls-conf-groups",
+   "description": "nginx ssl_conf_command or Apache SSLOpenSSLConfCmd groups",
+   "kind": "config",
+   "files": [
+    "*.conf",
+    "nginx*",
+    "httpd*",
+    "apache*"
+   ],
+   "pattern": "(?i)^\\s*(?:ssl_conf_command|SSLOpenSSLConfCmd)\\s+(?:Groups|Curves)\\s+([^;#\\n]+)",
+   "name_group": 1
+  },
+  {
+   "id": "sshd-algorithm-list",
+   "description": "OpenSSH server or client algorithm list directive",
+   "kind": "config",
+   "files": [
+    "sshd_config",
+    "sshd_config.*",
+    "ssh_config",
+    "ssh_config.*",
+    "*.conf"
+   ],
+   "pattern": "(?i)^\\s*(?:KexAlgorithms|HostKeyAlgorithms|Ciphers|PubkeyAcceptedAlgorithms|PubkeyAcceptedKeyTypes|HostbasedAcceptedAlgorithms|CASignatureAlgorithms)(?:\\s+|\\s*=\\s*)(\\S+)",
+   "name_group": 1
+  },
+  {
+   "id": "openssl-cnf-ciphers",
+   "description": "OpenSSL config CipherString or Ciphersuites",
+   "kind": "config",
+   "files": [
+    "*.cnf"
+   ],
+   "pattern": "(?i)^\\s*(?:CipherString|Ciphersuites)\\s*=\\s*([^\\n#]+)",
+   "name_group": 1
+  },
+  {
+   "id": "openssl-cnf-groups",
+   "description": "OpenSSL config Groups or Curves",
+   "kind": "config",
+   "files": [
+    "*.cnf"
+   ],
+   "pattern": "(?i)^\\s*(?:Groups|Curves)\\s*=\\s*([^\\n#]+)",
+   "name_group": 1
+  },
+  {
+   "id": "openssl-cnf-default-bits",
+   "description": "OpenSSL config default_bits (RSA key size for req)",
+   "kind": "config",
+   "files": [
+    "*.cnf"
+   ],
+   "pattern": "(?i)^\\s*default_bits\\s*=\\s*(\\d+)",
+   "algorithm": "RSA",
+   "param_group": 1
+  },
+  {
+   "id": "openssl-cnf-default-md",
+   "description": "OpenSSL config default_md",
+   "kind": "config",
+   "files": [
+    "*.cnf"
+   ],
+   "pattern": "(?i)^\\s*default_md\\s*=\\s*(\\w+)",
+   "name_group": 1
+  }
+ ]
+}

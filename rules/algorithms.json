@@ -1,0 +1,345 @@
+{
+ "schema_version": "1",
+ "comment": "Algorithm catalog for aegis scan. Aliases are upper-case tokens with every non-alphanumeric character removed. 'curves' maps normalised curve names to a canonical name. See rules/README.md.",
+ "curves": {
+  "P224": "P-224",
+  "SECP224R1": "P-224",
+  "NISTP224": "P-224",
+  "P256": "P-256",
+  "SECP256R1": "P-256",
+  "PRIME256V1": "P-256",
+  "NISTP256": "P-256",
+  "X962PRIME256V1": "P-256",
+  "CURVEP256": "P-256",
+  "P384": "P-384",
+  "SECP384R1": "P-384",
+  "NISTP384": "P-384",
+  "CURVEP384": "P-384",
+  "P521": "P-521",
+  "SECP521R1": "P-521",
+  "NISTP521": "P-521",
+  "CURVEP521": "P-521"
+ },
+ "algorithms": [
+  {
+   "family": "RSA",
+   "primitive": "public-key-encryption",
+   "classification": "quantum-vulnerable",
+   "basis": "NIST IR 8547 (see docs/standards-verified.md): RSA signatures and RSA key establishment are quantum-vulnerable",
+   "aliases": {
+    "RSA": "",
+    "RSASSA": "",
+    "RSA1024": "1024",
+    "RSA2048": "2048",
+    "RSA3072": "3072",
+    "RSA4096": "4096",
+    "SSHRSA": "",
+    "RSASHA2256": "",
+    "RSASHA2512": "",
+    "RSAPSS": "",
+    "RSAOAEP": ""
+   }
+  },
+  {
+   "family": "DSA",
+   "primitive": "signature",
+   "classification": "quantum-vulnerable",
+   "basis": "Inference: DSA relies on the discrete logarithm problem, which Shor's algorithm solves; not listed in the NIST IR 8547 tables read for this project",
+   "aliases": {
+    "DSA": "",
+    "SSHDSS": ""
+   }
+  },
+  {
+   "family": "ECDSA",
+   "primitive": "signature",
+   "classification": "quantum-vulnerable",
+   "basis": "NIST IR 8547 (see docs/standards-verified.md): ECDSA is quantum-vulnerable",
+   "aliases": {
+    "ECDSA": "",
+    "ECDSASHA2NISTP256": "P-256",
+    "ECDSASHA2NISTP384": "P-384",
+    "ECDSASHA2NISTP521": "P-521"
+   }
+  },
+  {
+   "family": "ECDH",
+   "primitive": "key-exchange",
+   "classification": "quantum-vulnerable",
+   "basis": "NIST IR 8547 (see docs/standards-verified.md): elliptic curve Diffie-Hellman is quantum-vulnerable",
+   "aliases": {
+    "ECDH": "",
+    "ECDHE": "",
+    "AECDH": "",
+    "ECDHSHA2NISTP256": "P-256",
+    "ECDHSHA2NISTP384": "P-384",
+    "ECDHSHA2NISTP521": "P-521",
+    "P224": "P-224",
+    "SECP224R1": "P-224",
+    "NISTP224": "P-224",
+    "P256": "P-256",
+    "SECP256R1": "P-256",
+    "PRIME256V1": "P-256",
+    "NISTP256": "P-256",
+    "X962PRIME256V1": "P-256",
+    "CURVEP256": "P-256",
+    "P384": "P-384",
+    "SECP384R1": "P-384",
+    "NISTP384": "P-384",
+    "CURVEP384": "P-384",
+    "P521": "P-521",
+    "SECP521R1": "P-521",
+    "NISTP521": "P-521",
+    "CURVEP521": "P-521"
+   }
+  },
+  {
+   "family": "EC",
+   "primitive": "unknown",
+   "classification": "quantum-vulnerable",
+   "basis": "Elliptic curve key. ECDSA or ECDH is not determined from the pattern; both are quantum-vulnerable (NIST IR 8547 (see docs/standards-verified.md))",
+   "aliases": {
+    "EC": ""
+   }
+  },
+  {
+   "family": "DH",
+   "primitive": "key-exchange",
+   "classification": "quantum-vulnerable",
+   "basis": "NIST IR 8547 (see docs/standards-verified.md): finite field Diffie-Hellman is quantum-vulnerable",
+   "aliases": {
+    "DH": "",
+    "DHE": "",
+    "EDH": "",
+    "ADH": "",
+    "DIFFIEHELLMAN": "",
+    "DIFFIEHELLMANGROUPEXCHANGE": ""
+   }
+  },
+  {
+   "family": "Ed25519",
+   "primitive": "signature",
+   "classification": "quantum-vulnerable",
+   "basis": "NIST IR 8547 (see docs/standards-verified.md): EdDSA is quantum-vulnerable",
+   "aliases": {
+    "ED25519": "",
+    "SSHED25519": ""
+   }
+  },
+  {
+   "family": "Ed448",
+   "primitive": "signature",
+   "classification": "quantum-vulnerable",
+   "basis": "NIST IR 8547 (see docs/standards-verified.md): EdDSA is quantum-vulnerable",
+   "aliases": {
+    "ED448": "",
+    "SSHED448": ""
+   }
+  },
+  {
+   "family": "X25519",
+   "primitive": "key-exchange",
+   "classification": "quantum-vulnerable",
+   "basis": "Inference: X25519 is elliptic curve Diffie-Hellman, which NIST IR 8547 lists as quantum-vulnerable",
+   "aliases": {
+    "X25519": "",
+    "CURVE25519": "",
+    "CURVE25519SHA256": ""
+   }
+  },
+  {
+   "family": "X448",
+   "primitive": "key-exchange",
+   "classification": "quantum-vulnerable",
+   "basis": "Inference: X448 is elliptic curve Diffie-Hellman, which NIST IR 8547 lists as quantum-vulnerable",
+   "aliases": {
+    "X448": ""
+   }
+  },
+  {
+   "family": "ML-KEM",
+   "primitive": "kem",
+   "classification": "post-quantum",
+   "basis": "FIPS 203 (ML-KEM), final 2024-08-13",
+   "aliases": {
+    "MLKEM": "",
+    "MLKEM512": "512",
+    "MLKEM768": "768",
+    "MLKEM1024": "1024"
+   }
+  },
+  {
+   "family": "ML-DSA",
+   "primitive": "signature",
+   "classification": "post-quantum",
+   "basis": "FIPS 204 (ML-DSA), final",
+   "aliases": {
+    "MLDSA": "",
+    "MLDSA44": "44",
+    "MLDSA65": "65",
+    "MLDSA87": "87"
+   }
+  },
+  {
+   "family": "SLH-DSA",
+   "primitive": "signature",
+   "classification": "post-quantum",
+   "basis": "FIPS 205 (SLH-DSA), final 2024-08-13",
+   "aliases": {
+    "SLHDSA": ""
+   }
+  },
+  {
+   "family": "X25519MLKEM768",
+   "primitive": "key-exchange",
+   "classification": "hybrid",
+   "basis": "IANA TLS group 4588 and RFC 10024 for TLS; RFC 10042 for SSH (see docs/standards-verified.md): X25519 combined with ML-KEM-768",
+   "aliases": {
+    "X25519MLKEM768": "",
+    "MLKEM768X25519SHA256": ""
+   }
+  },
+  {
+   "family": "SecP256r1MLKEM768",
+   "primitive": "key-exchange",
+   "classification": "hybrid",
+   "basis": "IANA TLS group 4587, RFC 10024; SSH name from RFC 10042 (see docs/standards-verified.md): P-256 combined with ML-KEM-768",
+   "aliases": {
+    "SECP256R1MLKEM768": "",
+    "MLKEM768NISTP256SHA256": ""
+   }
+  },
+  {
+   "family": "SecP384r1MLKEM1024",
+   "primitive": "key-exchange",
+   "classification": "hybrid",
+   "basis": "IANA TLS group 4589, RFC 10024; SSH name from RFC 10042 (see docs/standards-verified.md): P-384 combined with ML-KEM-1024",
+   "aliases": {
+    "SECP384R1MLKEM1024": "",
+    "MLKEM1024NISTP384SHA384": ""
+   }
+  },
+  {
+   "family": "sntrup761x25519",
+   "primitive": "key-exchange",
+   "classification": "hybrid",
+   "basis": "RFC 9941 (see docs/standards-verified.md): hybrid of Streamlined NTRU Prime and X25519",
+   "aliases": {
+    "SNTRUP761X25519SHA512": ""
+   }
+  },
+  {
+   "family": "AES",
+   "primitive": "symmetric-cipher",
+   "classification": "unknown",
+   "basis": "Key size not determined from the pattern; AES-128 is weakened and AES-192 and AES-256 are quantum-resistant under this project's rule",
+   "param_classification": {
+    "128": "weakened",
+    "192": "quantum-resistant",
+    "256": "quantum-resistant"
+   },
+   "aliases": {
+    "AES": "",
+    "AES128": "128",
+    "AES192": "192",
+    "AES256": "256"
+   }
+  },
+  {
+   "family": "ChaCha20-Poly1305",
+   "primitive": "authenticated-encryption",
+   "classification": "quantum-resistant",
+   "basis": "256-bit key; generic Grover bound (project judgement, not a NIST statement)",
+   "aliases": {
+    "CHACHA20POLY1305": "",
+    "CHACHA20": ""
+   }
+  },
+  {
+   "family": "3DES",
+   "primitive": "symmetric-cipher",
+   "classification": "weakened",
+   "basis": "Legacy: 64-bit block, deprecated for new use (project judgement, source not verified here)",
+   "aliases": {
+    "3DES": "",
+    "DESEDE": "",
+    "DESEDE3": "",
+    "TRIPLEDES": "",
+    "DESCBC3": "",
+    "DES3": ""
+   }
+  },
+  {
+   "family": "DES",
+   "primitive": "symmetric-cipher",
+   "classification": "weakened",
+   "basis": "Legacy: 56-bit key, long broken by exhaustive search (project judgement, source not verified here)",
+   "aliases": {
+    "DES": ""
+   }
+  },
+  {
+   "family": "RC4",
+   "primitive": "stream-cipher",
+   "classification": "weakened",
+   "basis": "Legacy: known biases, prohibited in TLS (project judgement, source not verified here)",
+   "aliases": {
+    "RC4": "",
+    "ARC4": "",
+    "ARCFOUR": ""
+   }
+  },
+  {
+   "family": "MD5",
+   "primitive": "hash",
+   "classification": "weakened",
+   "basis": "Legacy: practical collisions exist (project judgement, source not verified here)",
+   "aliases": {
+    "MD5": ""
+   }
+  },
+  {
+   "family": "SHA-1",
+   "primitive": "hash",
+   "classification": "weakened",
+   "basis": "Legacy: practical collisions exist (project judgement, source not verified here)",
+   "aliases": {
+    "SHA1": "",
+    "SHA": ""
+   }
+  },
+  {
+   "family": "SHA-256",
+   "primitive": "hash",
+   "classification": "quantum-resistant",
+   "basis": "Generic Grover bound leaves 128-bit preimage resistance (project judgement, not a NIST statement)",
+   "aliases": {
+    "SHA256": "",
+    "SHA2256": "",
+    "SHA3256": ""
+   }
+  },
+  {
+   "family": "SHA-384",
+   "primitive": "hash",
+   "classification": "quantum-resistant",
+   "basis": "Generic Grover bound (project judgement, not a NIST statement)",
+   "aliases": {
+    "SHA384": "",
+    "SHA2384": "",
+    "SHA3384": ""
+   }
+  },
+  {
+   "family": "SHA-512",
+   "primitive": "hash",
+   "classification": "quantum-resistant",
+   "basis": "Generic Grover bound (project judgement, not a NIST statement)",
+   "aliases": {
+    "SHA512": "",
+    "SHA2512": "",
+    "SHA3512": ""
+   }
+  }
+ ]
+}

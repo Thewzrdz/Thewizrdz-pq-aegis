@@ -1,0 +1,4 @@
+# Test fixture for aegis scan.
+[req]
+default_bits = 2048
+default_md = sha256

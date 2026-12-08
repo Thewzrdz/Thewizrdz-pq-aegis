@@ -1,0 +1,1100 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:80faa479-9f9d-516c-9022-6eac8eb687fb",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-08T12:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "aegis",
+          "version": "test"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "root",
+      "name": "tree"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:3DES",
+      "name": "3DES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/Crypto.java",
+            "line": 9,
+            "additionalContext": "java-cipher"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "weakened"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "symmetric-cipher"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:AES",
+      "name": "AES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/Crypto.java",
+            "line": 8,
+            "additionalContext": "java-cipher"
+          },
+          {
+            "location": "src/main.go",
+            "line": 23,
+            "additionalContext": "go-aes: aes.NewCipher("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "unknown"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "symmetric-cipher"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:AES-128",
+      "name": "AES-128",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "128"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 5,
+            "additionalContext": "nginx-ssl-ciphers"
+          },
+          {
+            "location": "conf/sshd_config",
+            "line": 4,
+            "additionalContext": "sshd-algorithm-list"
+          },
+          {
+            "location": "src/tls.c",
+            "line": 7,
+            "additionalContext": "openssl-evp-aes: EVP_aes_128_cbc("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "weakened"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "symmetric-cipher"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:AES-256",
+      "name": "AES-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 5,
+            "additionalContext": "nginx-ssl-ciphers"
+          },
+          {
+            "location": "src/app.js",
+            "line": 5,
+            "additionalContext": "node-createcipheriv"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-resistant"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "symmetric-cipher"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ChaCha20-Poly1305",
+      "name": "ChaCha20-Poly1305",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/sshd_config",
+            "line": 4,
+            "additionalContext": "sshd-algorithm-list"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-resistant"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "authenticated-encryption"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:DH",
+      "name": "DH",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/sshd_config",
+            "line": 2,
+            "additionalContext": "sshd-algorithm-list"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "key-exchange"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:EC-P-256",
+      "name": "EC-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "curve": "P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main.go",
+            "line": 21,
+            "additionalContext": "go-elliptic-curve: elliptic.P256()"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "unknown"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:EC-P-384",
+      "name": "EC-P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "curve": "P-384",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/app.py",
+            "line": 6,
+            "additionalContext": "py-ec-generate: ec.generate_private_key(ec.SECP384R1"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "unknown"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ECDH",
+      "name": "ECDH",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 5,
+            "additionalContext": "nginx-ssl-ciphers"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "key-exchange"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ECDH-P-256",
+      "name": "ECDH-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "curve": "P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 6,
+            "additionalContext": "nginx-ssl-ecdh-curve"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "key-exchange"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ECDSA",
+      "name": "ECDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 5,
+            "additionalContext": "nginx-ssl-ciphers"
+          },
+          {
+            "location": "src/main.go",
+            "line": 21,
+            "additionalContext": "go-ecdsa: ecdsa.GenerateKey("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "signature"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ECDSA-P-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/sshd_config",
+            "line": 3,
+            "additionalContext": "sshd-algorithm-list"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "signature"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ECDSA-P-384",
+      "name": "ECDSA-P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "P-384",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "signature"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:Ed25519",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/sshd_config",
+            "line": 3,
+            "additionalContext": "sshd-algorithm-list"
+          },
+          {
+            "location": "scripts/gen.sh",
+            "line": 4,
+            "additionalContext": "shell-ssh-keygen"
+          },
+          {
+            "location": "src/main.go",
+            "line": 22,
+            "additionalContext": "go-ed25519: ed25519.GenerateKey("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "signature"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:MD5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/app.js",
+            "line": 3,
+            "additionalContext": "node-createhash"
+          },
+          {
+            "location": "src/app.py",
+            "line": 8,
+            "additionalContext": "py-hashlib-new"
+          },
+          {
+            "location": "src/main.go",
+            "line": 24,
+            "additionalContext": "go-md5: md5.New("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "weakened"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "hash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ML-KEM-768",
+      "name": "ML-KEM-768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "768"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/main.go",
+            "line": 27,
+            "additionalContext": "go-mlkem: mlkem.GenerateKey768("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "post-quantum"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "kem"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:RSA",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 5,
+            "additionalContext": "nginx-ssl-ciphers"
+          },
+          {
+            "location": "conf/sshd_config",
+            "line": 3,
+            "additionalContext": "sshd-algorithm-list"
+          },
+          {
+            "location": "src/Crypto.java",
+            "line": 7,
+            "additionalContext": "java-keypairgenerator"
+          },
+          {
+            "location": "src/tls.c",
+            "line": 5,
+            "additionalContext": "openssl-evp-pkey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "signature"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:RSA-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "2048",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/openssl.cnf",
+            "line": 3,
+            "additionalContext": "openssl-cnf-default-bits: default_bits = 2048"
+          },
+          {
+            "location": "src/app.js",
+            "line": 4,
+            "additionalContext": "node-generatekeypair"
+          },
+          {
+            "location": "src/main.go",
+            "line": 19,
+            "additionalContext": "go-rsa-generate: rsa.GenerateKey(rand.Reader, 2048"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "signature"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:RSA-3072",
+      "name": "RSA-3072",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "3072",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "scripts/gen.sh",
+            "line": 3,
+            "additionalContext": "shell-openssl-newkey-rsa: -newkey rsa:3072"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "public-key-encryption"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:RSA-4096",
+      "name": "RSA-4096",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "4096",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/app.py",
+            "line": 5,
+            "additionalContext": "py-rsa-generate: rsa.generate_private_key(public_exponent=65537, key_size=4096"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "public-key-encryption"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:SHA-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/sshd_config",
+            "line": 2,
+            "additionalContext": "sshd-algorithm-list"
+          },
+          {
+            "location": "src/app.py",
+            "line": 7,
+            "additionalContext": "py-hashlib"
+          },
+          {
+            "location": "src/main.go",
+            "line": 25,
+            "additionalContext": "go-sha1: sha1.New("
+          },
+          {
+            "location": "src/tls.c",
+            "line": 6,
+            "additionalContext": "openssl-evp-md"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "weakened"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "hash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:SHA-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 5,
+            "additionalContext": "nginx-ssl-ciphers"
+          },
+          {
+            "location": "conf/openssl.cnf",
+            "line": 4,
+            "additionalContext": "openssl-cnf-default-md"
+          },
+          {
+            "location": "src/main.go",
+            "line": 26,
+            "additionalContext": "go-sha256: sha256.New("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-resistant"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "hash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:SHA-384",
+      "name": "SHA-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 5,
+            "additionalContext": "nginx-ssl-ciphers"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-resistant"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "hash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:X25519",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 6,
+            "additionalContext": "nginx-ssl-ecdh-curve"
+          },
+          {
+            "location": "conf/sshd_config",
+            "line": 2,
+            "additionalContext": "sshd-algorithm-list"
+          },
+          {
+            "location": "src/main.go",
+            "line": 28,
+            "additionalContext": "go-tls-group"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "key-exchange"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:X25519MLKEM768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "conf/nginx.conf",
+            "line": 6,
+            "additionalContext": "nginx-ssl-ecdh-curve"
+          },
+          {
+            "location": "conf/sshd_config",
+            "line": 2,
+            "additionalContext": "sshd-algorithm-list"
+          },
+          {
+            "location": "src/main.go",
+            "line": 28,
+            "additionalContext": "go-tls-group"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "hybrid"
+        },
+        {
+          "name": "aegis:primitive",
+          "value": "key-exchange"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:59a6ab8962928abc",
+      "name": "CN=aegis-test-ed25519,O=aegis test fixtures (not real)",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=aegis-test-ed25519,O=aegis test fixtures (not real)",
+          "issuerName": "CN=aegis-test-ed25519,O=aegis test fixtures (not real)",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2036-01-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg:Ed25519",
+          "subjectPublicKeyRef": "alg:Ed25519",
+          "certificateFormat": "X.509"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/ed25519.der"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:sha256-fingerprint",
+          "value": "59a6ab8962928abc69ce6bc247b1a2d103ce9796209334e5435aa36403a83b8d"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:84161f962def774c",
+      "name": "CN=aegis-test-ecdsa-p256,O=aegis test fixtures (not real)",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=aegis-test-ecdsa-p256,O=aegis test fixtures (not real)",
+          "issuerName": "CN=aegis-test-ecdsa-p256,O=aegis test fixtures (not real)",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2036-01-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg:ECDSA",
+          "subjectPublicKeyRef": "alg:ECDSA-P-256",
+          "certificateFormat": "X.509"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/ecdsa-p256.pem",
+            "line": 1
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:sha256-fingerprint",
+          "value": "84161f962def774c661db55a73dbb15b0be4680d3d6831eca2aa71efc0d4f2f0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:a6f44d345d131d94",
+      "name": "CN=aegis-test-rsa2048,O=aegis test fixtures (not real)",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=aegis-test-rsa2048,O=aegis test fixtures (not real)",
+          "issuerName": "CN=aegis-test-rsa2048,O=aegis test fixtures (not real)",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2036-01-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg:RSA",
+          "subjectPublicKeyRef": "alg:RSA-2048",
+          "certificateFormat": "X.509"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa2048.crt.pem",
+            "line": 1
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:sha256-fingerprint",
+          "value": "a6f44d345d131d945aab8913f84ce8b90718a2790b062ea5d9a05934e010f54a"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:e8689c5f01270001",
+      "name": "CN=aegis-test-ecdsa-p384-expired,O=aegis test fixtures (not real)",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=aegis-test-ecdsa-p384-expired,O=aegis test fixtures (not real)",
+          "issuerName": "CN=aegis-test-ecdsa-p384-expired,O=aegis test fixtures (not real)",
+          "notValidBefore": "2019-01-01T00:00:00Z",
+          "notValidAfter": "2020-01-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg:ECDSA",
+          "subjectPublicKeyRef": "alg:ECDSA-P-384",
+          "certificateFormat": "X.509"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/ecdsa-p384-expired.crt",
+            "line": 1
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "aegis:sha256-fingerprint",
+          "value": "e8689c5f01270001cf28e0f3e073259fdc7986181148504f5e65aad83381e035"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key:certs/request.csr#1:3",
+      "name": "certificate-request ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "other",
+          "algorithmRef": "alg:ECDSA-P-256",
+          "format": "CERTIFICATE REQUEST"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/request.csr",
+            "line": 1
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key:certs/rsa3072.pub.pem#1:5",
+      "name": "public-key RSA-3072",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "alg:RSA-3072",
+          "size": 3072,
+          "format": "PUBLIC KEY"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/rsa3072.pub.pem",
+            "line": 1
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "aegis:classification",
+          "value": "quantum-vulnerable"
+        }
+      ]
+    }
+  ]
+}
