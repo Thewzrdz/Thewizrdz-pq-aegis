@@ -266,3 +266,93 @@ func TestIsHybridKex(t *testing.T) {
 }
 
 var _ = io.EOF
+
+// H3 parse time: RFC 4253 section 4.2 identification strings.
+func TestReadBannerRFC4253(t *testing.T) {
+	br := func(s string) *bufio.Reader { return bufio.NewReader(strings.NewReader(s)) }
+	line := func(n int) string { // identification string of n bytes in total including CR LF
+		return "SSH-2.0-" + strings.Repeat("a", n-2-len("SSH-2.0-")) + "\r\n"
+	}
+	good := []string{
+		"SSH-2.0-OpenSSH_10.0 Ubuntu-1\r\n",
+		"SSH-2.0-billsSSH_3.6.3q3\r\n", // the RFC's own example
+		"SSH-2.0-Cisco-1.25\r\n",
+		"SSH-1.99-OpenSSH_3.9\n", // 1.99 means 2.0 too; bare LF is tolerated (section 5)
+		line(255),                // exactly 255 bytes including CR LF
+	}
+	for _, g := range good {
+		want := strings.TrimRight(g, "\r\n")
+		if got, err := ReadBanner(br(g)); err != nil || got != want {
+			t.Errorf("%q: got %q, %v", g, got, err)
+		}
+	}
+	bad := map[string]string{
+		"256 bytes with CR LF":   line(256),
+		"control char (ESC)":     "SSH-2.0-x\x1b]0;title\x07\r\n",
+		"TAB":                    "SSH-2.0-x\ty\r\n",
+		"NUL":                    "SSH-2.0-x\x00y\r\n",
+		"non-ASCII":              "SSH-2.0-caf\xc3\xa9\r\n",
+		"bare CR inside":         "SSH-2.0-x\ry\r\n",
+		"no protoversion":        "SSH-\r\n",
+		"no softwareversion":     "SSH-2.0\r\n",
+		"empty softwareversion":  "SSH-2.0-\r\n",
+		"protoversion 3.0":       "SSH-3.0-x\r\n",
+		"protoversion 2.1":       "SSH-2.1-x\r\n",
+		"protoversion with text": "SSH-2.0abc-x\r\n",
+	}
+	for name, in := range bad {
+		if got, err := ReadBanner(br(in)); !errors.Is(err, ErrMalformed) {
+			t.Errorf("%s: got %q, %v, want ErrMalformed", name, got, err)
+		}
+	}
+	// 1.x other than 1.99: the string comes back together with ErrSSHv1Only.
+	got, err := ReadBanner(br("SSH-1.5-OldSSH\r\n"))
+	if !errors.Is(err, ErrSSHv1Only) || got != "SSH-1.5-OldSSH" {
+		t.Errorf("SSH-1.5: %q, %v", got, err)
+	}
+	// The line limit is on the identification string only: a long pre-banner line is not an identification string.
+	if _, err := ReadBanner(br(strings.Repeat("x", 300) + "\r\nSSH-2.0-x\r\n")); !errors.Is(err, ErrMalformed) {
+		t.Errorf("long pre-banner line: %v", err)
+	}
+}
+
+// H3 parse time: RFC 4251 section 6 algorithm names.
+func TestParseKexInitNameRules(t *testing.T) {
+	ok := []string{"curve25519-sha256", "sntrup761x25519-sha512@openssh.com", strings.Repeat("a", 64)}
+	for _, n := range ok {
+		if _, err := ParseKexInit(buildKexInit(n, "ssh-ed25519")); err != nil {
+			t.Errorf("%q rejected: %v", n, err)
+		}
+	}
+	bad := map[string]string{
+		"65 characters":  strings.Repeat("a", 65),
+		"CR LF":          "x\r\nVerdict:\tPQ-READY",
+		"space":          "a b",
+		"ESC":            "a\x1bb",
+		"TAB":            "a\tb",
+		"DEL":            "a\x7fb",
+		"NUL":            "a\x00b",
+		"non-ASCII":      "caf\xc3\xa9",
+		"empty element":  "a,,b",
+		"trailing comma": "a,",
+	}
+	for name, n := range bad {
+		if _, err := ParseKexInit(buildKexInit(n, "ssh-ed25519")); !errors.Is(err, ErrMalformed) {
+			t.Errorf("%s: err %v, want ErrMalformed", name, err)
+		}
+		if _, err := ParseKexInit(buildKexInit("curve25519-sha256", n)); !errors.Is(err, ErrMalformed) {
+			t.Errorf("host key list, %s: err %v, want ErrMalformed", name, err)
+		}
+	}
+}
+
+// A server that identifies as SSH protocol 1.x only is NOT-READY, with an explanation.
+func TestSSHProtocol1OnlyServer(t *testing.T) {
+	res, err := CheckSSH(replayServer(t, []byte("SSH-1.5-OldSSH_1.2.27\n")), testOpts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Verdict != NotReady || !strings.Contains(res.VerdictReason, "SSH protocol 1") || res.SSH == nil || res.SSH.Banner != "SSH-1.5-OldSSH_1.2.27" {
+		t.Errorf("result: %s / %s / %+v", res.Verdict, res.VerdictReason, res.SSH)
+	}
+}

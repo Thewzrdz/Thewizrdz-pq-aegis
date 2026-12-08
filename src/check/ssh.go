@@ -14,10 +14,17 @@ import (
 
 // SSH constants. Message number and layout: RFC 4253 sections 6 and 7.1.
 const (
-	msgKexInit        = 20
-	maxPacketLength   = 35000 // RFC 4253 section 6.1: implementations must handle at least this
-	maxBannerLines    = 64
-	maxBannerLineLen  = 255 // RFC 4253 section 4.2
+	msgKexInit      = 20
+	maxPacketLength = 35000 // hard cap here; RFC 4253 section 6.1 is the minimum a receiver must handle
+	maxBannerLines  = 64
+	// maxBannerLineLen is the longest line, counting CR LF. RFC 4253 section
+	// 4.2: "The maximum length of the string is 255 characters, including the
+	// Carriage Return and Line Feed." Longer lines are rejected.
+	maxBannerLineLen = 255
+	// maxIdentLen is the longest identification string without its CR LF.
+	maxIdentLen = maxBannerLineLen - 2
+	// maxAlgNameLen is the longest algorithm name. RFC 4251 section 6.
+	maxAlgNameLen     = 64
 	kexInitCookieSize = 16
 	clientIdent       = "SSH-2.0-aegis-check"
 )
@@ -35,10 +42,43 @@ var hybridKex = map[string]bool{
 func IsHybridKex(name string) bool { return hybridKex[name] }
 
 // ErrTruncated and ErrMalformed are returned by the packet parser.
+// ErrSSHv1Only is returned with the identification string by ReadBanner when
+// the server's protoversion is 1.x other than 1.99: it speaks only SSH
+// protocol 1 and sends no SSH_MSG_KEXINIT.
 var (
 	ErrTruncated = errors.New("ssh: truncated packet")
 	ErrMalformed = errors.New("ssh: malformed packet")
+	ErrSSHv1Only = errors.New("ssh: server speaks only SSH protocol 1.x")
 )
+
+// validAlgName reports whether s is an acceptable SSH algorithm or method
+// name. RFC 4251 section 6: "all algorithm and method identifiers MUST be
+// printable US-ASCII, non-empty strings no longer than 64 characters", and
+// names MUST NOT contain a comma, whitespace, control characters (ASCII codes
+// 32 or less) or DEL (ASCII 127). Section 5 adds that a name-list element
+// MUST NOT contain a comma and MUST be US-ASCII. Bytes outside 0x21 to 0x7e
+// (so all non-ASCII bytes) are rejected. The at-sign rules of section 6
+// (single at-sign, FQDN after it) are not enforced.
+func validAlgName(s string) bool {
+	return len(s) <= maxAlgNameLen && validToken(s)
+}
+
+// validToken is validAlgName without the length limit. It is used for the
+// two language lists, whose entries are language tags (RFC 4251 section 5:
+// "A name MUST have a non-zero length, and it MUST NOT contain a comma",
+// and names "MUST be in US-ASCII"). Whitespace and control bytes are rejected
+// as well, since an RFC 3066 language tag has none.
+func validToken(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if c := s[i]; c < 0x21 || c > 0x7e || c == ',' {
+			return false
+		}
+	}
+	return true
+}
 
 // KexInit holds the name-lists of an SSH_MSG_KEXINIT packet (RFC 4253 section 7.1).
 type KexInit struct {
@@ -86,8 +126,9 @@ func ParseKexInit(payload []byte) (*KexInit, error) {
 		}
 		names := strings.Split(raw, ",")
 		for _, nm := range names {
-			if nm == "" || strings.ContainsAny(nm, " \x00") {
-				return nil, fmt.Errorf("%w: bad algorithm name in name-list %d", ErrMalformed, i)
+			// Lists 0 to 7 hold algorithm names, 8 and 9 language tags.
+			if (i < 8 && !validAlgName(nm)) || (i >= 8 && !validToken(nm)) {
+				return nil, fmt.Errorf("%w: invalid name in name-list %d (RFC 4251 sections 5 and 6)", ErrMalformed, i)
 			}
 		}
 		lists[i] = names
@@ -129,7 +170,14 @@ func ReadPacket(r io.Reader) ([]byte, error) {
 	if _, err := io.ReadFull(r, body); err != nil {
 		return nil, truncErr(err)
 	}
-	return body[:len(body)-int(padLen)], nil
+	payload := body[:len(body)-int(padLen)]
+	if len(payload) == 0 {
+		// RFC 4253 section 6: the payload starts with the message number,
+		// so a packet with an empty payload is not a packet. Found by
+		// FuzzReadPacket.
+		return nil, fmt.Errorf("%w: packet has an empty payload", ErrMalformed)
+	}
+	return payload, nil
 }
 
 func truncErr(err error) error {
@@ -139,8 +187,18 @@ func truncErr(err error) error {
 	return err
 }
 
-// ReadBanner reads the server's identification string. RFC 4253 section 4.2
-// allows other lines before it; those are skipped.
+// ReadBanner reads the server's identification string and returns it without
+// CR LF. RFC 4253 section 4.2 allows other lines before it; those are
+// skipped (at most 64 lines) and never returned.
+//
+// The string must be SSH-protoversion-softwareversion[ SP comments], at most
+// 255 bytes with CR LF, printable US-ASCII only (no control or non-ASCII
+// bytes), with protoversion 2.0, or 1.99 (RFC 4253 section 5.1: a server
+// that also supports protocol 1 identifies as 1.99, and clients "MUST be able
+// to identify this as identical to 2.0"). Other protoversions are malformed,
+// except 1.x, which returns the string together with ErrSSHv1Only. A hyphen
+// inside softwareversion is accepted although the RFC text excludes the minus
+// sign, because real servers send names such as "Cisco-1.25".
 func ReadBanner(br *bufio.Reader) (string, error) {
 	for i := 0; i < maxBannerLines; i++ {
 		line, err := readLine(br)
@@ -148,7 +206,7 @@ func ReadBanner(br *bufio.Reader) (string, error) {
 			return "", err
 		}
 		if strings.HasPrefix(line, "SSH-") {
-			return line, nil
+			return checkIdent(line)
 		}
 		if i == 0 {
 			// The first line of a real SSH server is either a pre-banner
@@ -164,9 +222,51 @@ func ReadBanner(br *bufio.Reader) (string, error) {
 	return "", fmt.Errorf("%w: no SSH identification string found", ErrMalformed)
 }
 
+// checkIdent validates an identification string that starts with "SSH-".
+func checkIdent(line string) (string, error) {
+	for i := 0; i < len(line); i++ {
+		if c := line[i]; c < 0x20 || c > 0x7e {
+			return "", fmt.Errorf("%w: identification string has a control or non-ASCII byte", ErrMalformed)
+		}
+	}
+	rest := line[len("SSH-"):]
+	proto, rest, ok := strings.Cut(rest, "-")
+	if !ok || proto == "" || strings.Contains(proto, " ") {
+		return "", fmt.Errorf("%w: identification string has no protoversion", ErrMalformed)
+	}
+	software, _, _ := strings.Cut(rest, " ")
+	if software == "" {
+		return "", fmt.Errorf("%w: identification string has no softwareversion", ErrMalformed)
+	}
+	switch {
+	case proto == "2.0" || proto == "1.99":
+		return line, nil
+	case isSSH1Version(proto):
+		return line, fmt.Errorf("%w (protoversion %s)", ErrSSHv1Only, proto)
+	}
+	return "", fmt.Errorf("%w: unsupported protoversion %q", ErrMalformed, proto)
+}
+
+// isSSH1Version reports whether v looks like "1.<digits>".
+func isSSH1Version(v string) bool {
+	minor, ok := strings.CutPrefix(v, "1.")
+	if !ok || minor == "" {
+		return false
+	}
+	for i := 0; i < len(minor); i++ {
+		if minor[i] < '0' || minor[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// readLine reads one line and removes the LF and one CR before it. A line may
+// be at most maxBannerLineLen bytes including CR LF; the CR is optional
+// (RFC 4253 section 5), but the string without it is held to maxIdentLen.
 func readLine(br *bufio.Reader) (string, error) {
 	var sb strings.Builder
-	for sb.Len() <= maxBannerLineLen+2 {
+	for {
 		b, err := br.ReadByte()
 		if err != nil {
 			if errors.Is(err, io.EOF) && sb.Len() > 0 {
@@ -175,11 +275,17 @@ func readLine(br *bufio.Reader) (string, error) {
 			return "", truncErr(err)
 		}
 		if b == '\n' {
-			return strings.TrimRight(sb.String(), "\r"), nil
+			line := strings.TrimSuffix(sb.String(), "\r")
+			if len(line) > maxIdentLen {
+				return "", fmt.Errorf("%w: line too long", ErrMalformed)
+			}
+			return line, nil
+		}
+		if sb.Len() >= maxBannerLineLen-1 {
+			return "", fmt.Errorf("%w: line too long", ErrMalformed)
 		}
 		sb.WriteByte(b)
 	}
-	return "", fmt.Errorf("%w: line too long", ErrMalformed)
 }
 
 // HostKeyClass labels each offered host key algorithm.
@@ -241,6 +347,9 @@ func CheckSSH(t Target, opts Options) (*Result, error) {
 	}
 	br := bufio.NewReader(conn)
 	banner, err := ReadBanner(br)
+	if errors.Is(err, ErrSSHv1Only) {
+		return sshV1Result(t, opts, banner), nil
+	}
 	if err != nil {
 		return fail(sshReadErr(t, timeout, err))
 	}
@@ -297,6 +406,28 @@ func CheckSSH(t Target, opts Options) (*Result, error) {
 		}
 	}
 	return res, nil
+}
+
+// sshV1Result is the result for a server that identifies as SSH protocol 1.x
+// only. It sends no SSH_MSG_KEXINIT, so nothing is offered, and a protocol 1
+// server cannot offer a post-quantum hybrid key exchange.
+func sshV1Result(t Target, opts Options, banner string) *Result {
+	return &Result{
+		SchemaVersion: SchemaVersion,
+		Target:        t,
+		Protocol:      "ssh",
+		CheckedAt:     opts.now().UTC(),
+		Verdict:       NotReady,
+		VerdictReason: "the server speaks only SSH protocol 1.x, which has no post-quantum key exchange",
+		Notes:         []string{"SSH results are what the server OFFERS in its key exchange init packet, not what was negotiated with any client. This server sent none, because it speaks only SSH protocol 1.x."},
+		SSH: &SSHDetails{
+			Banner:               banner,
+			KexAlgorithms:        []string{},
+			HostKeyAlgorithms:    []HostKeyAlgorithm{},
+			HybridKexAlgorithms:  []string{},
+			OfferedNotNegotiated: true,
+		},
+	}
 }
 
 func sshReadErr(t Target, timeout time.Duration, err error) *CheckError {
