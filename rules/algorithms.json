@@ -25,7 +25,7 @@
    "family": "RSA",
    "primitive": "public-key-encryption",
    "classification": "quantum-vulnerable",
-   "basis": "NIST IR 8547 (see docs/standards-verified.md): RSA signatures and RSA key establishment are quantum-vulnerable",
+   "basis": "NIST IR 8547 (final, October 2026) table 2 (RSA signatures) and table 4 (RSA key establishment, SP 800-56B): quantum-vulnerable, deprecated after 2030, disallowed after 2035 (see docs/standards-verified.md)",
    "aliases": {
     "RSA": "",
     "RSASSA": "",
@@ -44,7 +44,7 @@
    "family": "DSA",
    "primitive": "signature",
    "classification": "quantum-vulnerable",
-   "basis": "Inference: DSA relies on the discrete logarithm problem, which Shor's algorithm solves; not listed in the NIST IR 8547 tables read for this project",
+   "basis": "Inference: DSA is a discrete-logarithm signature, which Shor's algorithm breaks. NIST IR 8547 does not list it because FIPS 186-5 no longer approves DSA for signature generation, only for verifying old signatures (see docs/standards-verified.md)",
    "aliases": {
     "DSA": "",
     "SSHDSS": ""
@@ -54,7 +54,7 @@
    "family": "ECDSA",
    "primitive": "signature",
    "classification": "quantum-vulnerable",
-   "basis": "NIST IR 8547 (see docs/standards-verified.md): ECDSA is quantum-vulnerable",
+   "basis": "NIST IR 8547 (final, October 2026) table 2: ECDSA is quantum-vulnerable, deprecated after 2030, disallowed after 2035 (see docs/standards-verified.md)",
    "aliases": {
     "ECDSA": "",
     "ECDSASHA2NISTP256": "P-256",
@@ -66,7 +66,7 @@
    "family": "ECDH",
    "primitive": "key-exchange",
    "classification": "quantum-vulnerable",
-   "basis": "NIST IR 8547 (see docs/standards-verified.md): elliptic curve Diffie-Hellman is quantum-vulnerable",
+   "basis": "NIST IR 8547 (final, October 2026) table 4: elliptic curve DH and MQV are quantum-vulnerable, deprecated after 2030, disallowed after 2035 (see docs/standards-verified.md)",
    "aliases": {
     "ECDH": "",
     "ECDHE": "",
@@ -106,7 +106,7 @@
    "family": "DH",
    "primitive": "key-exchange",
    "classification": "quantum-vulnerable",
-   "basis": "NIST IR 8547 (see docs/standards-verified.md): finite field Diffie-Hellman is quantum-vulnerable",
+   "basis": "NIST IR 8547 (final, October 2026) table 4: finite field DH and MQV are quantum-vulnerable, deprecated after 2030, disallowed after 2035 (see docs/standards-verified.md)",
    "aliases": {
     "DH": "",
     "DHE": "",
@@ -120,7 +120,7 @@
    "family": "Ed25519",
    "primitive": "signature",
    "classification": "quantum-vulnerable",
-   "basis": "NIST IR 8547 (see docs/standards-verified.md): EdDSA is quantum-vulnerable",
+   "basis": "NIST IR 8547 (final, October 2026) table 2: EdDSA is quantum-vulnerable, deprecated after 2030, disallowed after 2035 (see docs/standards-verified.md)",
    "aliases": {
     "ED25519": "",
     "SSHED25519": ""
@@ -130,7 +130,7 @@
    "family": "Ed448",
    "primitive": "signature",
    "classification": "quantum-vulnerable",
-   "basis": "NIST IR 8547 (see docs/standards-verified.md): EdDSA is quantum-vulnerable",
+   "basis": "NIST IR 8547 (final, October 2026) table 2: EdDSA is quantum-vulnerable, deprecated after 2030, disallowed after 2035 (see docs/standards-verified.md)",
    "aliases": {
     "ED448": "",
     "SSHED448": ""
@@ -140,7 +140,7 @@
    "family": "X25519",
    "primitive": "key-exchange",
    "classification": "quantum-vulnerable",
-   "basis": "Inference: X25519 is elliptic curve Diffie-Hellman, which NIST IR 8547 lists as quantum-vulnerable",
+   "basis": "Inference: X25519 is elliptic curve Diffie-Hellman, which NIST IR 8547 table 4 lists as quantum-vulnerable; the name X25519 itself is not in NIST IR 8547",
    "aliases": {
     "X25519": "",
     "CURVE25519": "",
@@ -151,7 +151,7 @@
    "family": "X448",
    "primitive": "key-exchange",
    "classification": "quantum-vulnerable",
-   "basis": "Inference: X448 is elliptic curve Diffie-Hellman, which NIST IR 8547 lists as quantum-vulnerable",
+   "basis": "Inference: X448 is elliptic curve Diffie-Hellman, which NIST IR 8547 table 4 lists as quantum-vulnerable; the name X448 itself is not in NIST IR 8547",
    "aliases": {
     "X448": ""
    }
@@ -172,7 +172,7 @@
    "family": "ML-DSA",
    "primitive": "signature",
    "classification": "post-quantum",
-   "basis": "FIPS 204 (ML-DSA), final",
+   "basis": "FIPS 204 (ML-DSA), final 2024-08-13; NIST IR 8547 table 3 lists it as post-quantum",
    "aliases": {
     "MLDSA": "",
     "MLDSA44": "44",

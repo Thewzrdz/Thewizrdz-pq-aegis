@@ -58,6 +58,10 @@ var moreSamples = []struct{ file, line, rule, want string }{
 	// Go 1.26 crypto/tls constants for the NIST-curve hybrids.
 	{"a.go", "CurvePreferences: []tls.CurveID{tls.SecP256r1MLKEM768}", "go-tls-group", "SecP256r1MLKEM768"},
 	{"a.go", "tls.SecP384r1MLKEM1024,", "go-tls-group", "SecP384r1MLKEM1024"},
+	// Every crypto/mlkem constructor named on pkg.go.dev/crypto/mlkem.
+	{"a.go", "ek, err := mlkem.NewEncapsulationKey768(b)", "go-mlkem", "ML-KEM-768"},
+	{"a.go", "dk, err := mlkem.NewDecapsulationKey1024(seed)", "go-mlkem", "ML-KEM-1024"},
+	{"a.go", "dk, err := mlkem.GenerateKey768()", "go-mlkem", "ML-KEM-768"},
 	// openssl genpkey, the current way to make keys with the openssl CLI.
 	{"gen.sh", "openssl genpkey -algorithm ed25519 -out k.pem", "shell-openssl-genpkey", "Ed25519"},
 	{"Dockerfile", "RUN openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256", "shell-openssl-genpkey", "EC"},
