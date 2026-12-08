@@ -114,18 +114,18 @@ Findings:  53 (quantum-vulnerable 29, weakened 11, unknown 2, hybrid 3, quantum-
 
 LOCATION                        CLASSIFICATION      ALGORITHM          PRIMITIVE                 DETAIL
 certs/rsa2048.crt.pem:1         quantum-vulnerable  RSA-2048           signature                 certificate CN=aegis-test-rsa2048,O=aegis test fixtures (not real), signature SHA256-RSA, expires 2036-01-01
-conf/nginx.conf:6               quantum-vulnerable  ECDH-P-256         key-exchange              nginx-ssl-ecdh-curve
-conf/nginx.conf:6               quantum-vulnerable  X25519             key-exchange              nginx-ssl-ecdh-curve
-conf/nginx.conf:6               hybrid              X25519MLKEM768     key-exchange              nginx-ssl-ecdh-curve
-conf/sshd_config:2              quantum-vulnerable  DH                 key-exchange              sshd-algorithm-list
-conf/sshd_config:2              weakened            SHA-1              hash                      sshd-algorithm-list
-conf/sshd_config:2              quantum-vulnerable  X25519             key-exchange              sshd-algorithm-list
-conf/sshd_config:2              hybrid              X25519MLKEM768     key-exchange              sshd-algorithm-list
-src/Crypto.java:9               weakened            3DES               symmetric-cipher          java-cipher
-src/main.go:19                  quantum-vulnerable  RSA-2048           public-key-encryption     go-rsa-generate: rsa.GenerateKey(rand.Reader, 2048
-src/main.go:27                  post-quantum        ML-KEM-768         kem                       go-mlkem: mlkem.GenerateKey768(
-src/main.go:28                  quantum-vulnerable  X25519             key-exchange              go-tls-group
-src/main.go:28                  hybrid              X25519MLKEM768     key-exchange              go-tls-group
+conf/nginx.conf:6               quantum-vulnerable  ECDH-P-256         key-exchange              nginx-ssl-ecdh-curve: ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;
+conf/nginx.conf:6               quantum-vulnerable  X25519             key-exchange              nginx-ssl-ecdh-curve: ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;
+conf/nginx.conf:6               hybrid              X25519MLKEM768     key-exchange              nginx-ssl-ecdh-curve: ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;
+conf/sshd_config:2              quantum-vulnerable  DH                 key-exchange              sshd-algorithm-list: KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1
+conf/sshd_config:2              weakened            SHA-1              hash                      sshd-algorithm-list: KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1
+conf/sshd_config:2              quantum-vulnerable  X25519             key-exchange              sshd-algorithm-list: KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1
+conf/sshd_config:2              hybrid              X25519MLKEM768     key-exchange              sshd-algorithm-list: KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1
+src/Crypto.java:9               weakened            3DES               symmetric-cipher          java-cipher: Cipher d = Cipher.getInstance("DESede/CBC/PKCS5Padding");
+src/main.go:19                  quantum-vulnerable  RSA-2048           public-key-encryption     go-rsa-generate: k, _ := rsa.GenerateKey(rand.Reader, 2048)
+src/main.go:27                  post-quantum        ML-KEM-768         kem                       go-mlkem: _, _ = mlkem.GenerateKey768()
+src/main.go:28                  quantum-vulnerable  X25519             key-exchange              go-tls-group: _ = tls.Config{CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519}}
+src/main.go:28                  hybrid              X25519MLKEM768     key-exchange              go-tls-group: _ = tls.Config{CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519}}
 ```
 
 Flags: `--format table|json|cyclonedx` (default table; `cyclonedx` writes a CycloneDX 1.6 CBOM), `--output FILE` or `-o FILE`, `--fail-on vulnerable|weakened|never` (default never), `--max-file-size SIZE` (default 5m), `--rules DIR` (extra detection rules).

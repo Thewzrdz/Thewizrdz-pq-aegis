@@ -6,7 +6,9 @@ Later pipeline stages read the JSON form of this output, so the field names are 
 aegis scan [--format table|json|cyclonedx] [--output FILE] [--fail-on vulnerable|weakened|never] [--max-file-size SIZE] [--rules DIR] <path>
 ```
 
-`<path>` is a directory or a single file. Flags may come before or after the path. `--output FILE` (or `-o`) writes the report to FILE instead of stdout.
+`<path>` is a directory or a single file. Flags may come before or after the path. `--output FILE` (or `-o`) writes the report to FILE instead of stdout. The report is built in memory, written to a temporary file in the same directory with mode 0600 (it quotes source lines) and renamed over FILE, so FILE holds either its old content or the whole report. An `--output` that is an existing directory, sits in a directory that does not exist, or is the file being scanned is refused before the scan starts (exit code 3).
+
+`--rules DIR` reads every `*.json` file in DIR as an extra rule file. Each must be a regular file of at most 1 MiB holding exactly one JSON object; a bad regular expression, a duplicate rule id, an unknown field or anything else wrong is exit code 3.
 
 ## What is scanned
 
@@ -26,6 +28,8 @@ Source languages with rules: Go, Python, Java and Kotlin, C and C++ (OpenSSL), J
 `.git`, `node_modules` and `vendor` directories; symbolic links and Windows junctions (never followed, so a link cannot lead the scan out of the tree); files that are not regular files, such as FIFOs and devices; files larger than `--max-file-size` (default 5 MiB); files with a NUL byte in the first 8000 bytes that are not DER fixtures. Each skipped file is counted in `summary.files_skipped`.
 
 The size cap is enforced while reading, so a file that grows after it was listed is never read past the cap, and a file that is replaced by another file, a link or a FIFO between listing and reading is not read (a warning names it). The path given on the command line must itself be a directory or a regular file: a symbolic link, junction, FIFO or device as the root is an error (exit code 3), because following it would break the rule above and reading a FIFO could block.
+
+In the table, and in warnings on stderr, every string taken from the scanned files (paths, evidence, certificate names) has control characters (including CR, LF, TAB and ESC), DEL, C1 controls, Unicode format and bidi characters and invalid UTF-8 shown as visible escapes such as `\x1b` or `\u202e`, so a file cannot rewrite the terminal or forge rows. JSON and CBOM output are escaped by `encoding/json`.
 
 Lines longer than 4000 bytes (usually minified code or data) are not run through the pattern rules. Certificates and keys in the same file are still found. The scan adds a warning such as `app.min.js: 3 line(s) longer than 4000 bytes not scanned by the pattern rules (first at line 1)`, so the gap is visible.
 
@@ -51,7 +55,7 @@ The reason for each classification is the `basis` field of its entry in `rules/a
 | 0 | The scan ran and no finding reached the `--fail-on` threshold. |
 | 1 | A finding is at or worse than the threshold. `vulnerable` trips on `quantum-vulnerable`; `weakened` trips on `quantum-vulnerable` and `weakened`; `never` never trips. `unknown` findings never trip. |
 | 2 | Usage error (bad flag or value, missing or extra path). |
-| 3 | The scan could not run: path missing, rule files invalid, output file not writable. stderr has one line starting `aegis scan: not scanned:`. Overrides `--fail-on`. |
+| 3 | The scan could not run: path missing, the path is a link, junction or special file, rule files invalid, output file refused (a directory, a missing directory, the scanned file) or not writable. stderr has one line starting `aegis scan: not scanned:`. Overrides `--fail-on`. |
 
 Problems with one file (an unreadable file, a PEM block that does not parse) do not stop the scan; they appear in `warnings`.
 
@@ -96,9 +100,9 @@ Finding:
 | Algorithm seen in code, config, a key or a certificate | `cryptoProperties.assetType` `algorithm`, one component per algorithm and parameter, `bom-ref` `alg:<name>`. `primitive` mapped to the CycloneDX enum (key exchange is `key-agree`, symmetric cipher is `block-cipher`). `parameterSetIdentifier` for sizes, `curve` for curves. |
 | Each place it was seen | `evidence.occurrences` with `location` (relative path), `line`, and `additionalContext` (rule id and evidence). |
 | Certificate | `assetType` `certificate` with subject, issuer, validity dates, and `signatureAlgorithmRef` and `subjectPublicKeyRef` pointing at algorithm components. |
-| Key, public key or request | `assetType` `related-crypto-material`, with `type`, `algorithmRef`, `size` and `format`. Never the key value. |
+| Key, public key or request | `assetType` `related-crypto-material`, with `type`, `algorithmRef`, `size` and `format`. `size` is set only for RSA, DSA and DH, where the parameter is a key length in bits; the `65` of ML-DSA-65 is not a bit length. Never the key value. |
 | aegis classification | A `properties` entry `aegis:classification` (CycloneDX has no such field). |
-| `nistQuantumSecurityLevel` | `0` for `quantum-vulnerable` algorithms, which CycloneDX defines as "none of the categories are met". 2, 3 and 5 for ML-DSA-44, -65 and -87 (category numbers not re-verified, see `docs/standards-verified.md`). Left out otherwise, because the scanner cannot know it. |
+| `nistQuantumSecurityLevel` | `0` for `quantum-vulnerable` algorithms, which CycloneDX defines as "none of the categories are met". 2, 3 and 5 for ML-DSA-44, -65 and -87 (FIPS 204 table 1) and 1, 3 and 5 for ML-KEM-512, -768 and -1024 (NIST IR 8547 table 5); sources in `docs/standards-verified.md`. Left out otherwise, because the scanner cannot know it. |
 
 The serial number is a UUID derived from the components, so an unchanged tree gives the same number. `metadata.timestamp` is the scan time.
 
