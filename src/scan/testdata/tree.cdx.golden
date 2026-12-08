@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:80faa479-9f9d-516c-9022-6eac8eb687fb",
+  "serialNumber": "urn:uuid:cf2e81ea-ab46-5fe8-a5b9-9607d2f27b5d",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-08T12:00:00Z",
@@ -36,7 +36,7 @@
           {
             "location": "src/Crypto.java",
             "line": 9,
-            "additionalContext": "java-cipher"
+            "additionalContext": "java-cipher: Cipher d = Cipher.getInstance(\"DESede/CBC/PKCS5Padding\");"
           }
         ]
       },
@@ -66,12 +66,12 @@
           {
             "location": "src/Crypto.java",
             "line": 8,
-            "additionalContext": "java-cipher"
+            "additionalContext": "java-cipher: Cipher c = Cipher.getInstance(\"AES/GCM/NoPadding\");"
           },
           {
             "location": "src/main.go",
             "line": 23,
-            "additionalContext": "go-aes: aes.NewCipher("
+            "additionalContext": "go-aes: _, _ = aes.NewCipher(nil)"
           }
         ]
       },
@@ -102,17 +102,17 @@
           {
             "location": "conf/nginx.conf",
             "line": 5,
-            "additionalContext": "nginx-ssl-ciphers"
+            "additionalContext": "nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
           },
           {
             "location": "conf/sshd_config",
             "line": 4,
-            "additionalContext": "sshd-algorithm-list"
+            "additionalContext": "sshd-algorithm-list: Ciphers chacha20-poly1305@openssh.com,aes128-ctr"
           },
           {
             "location": "src/tls.c",
             "line": 7,
-            "additionalContext": "openssl-evp-aes: EVP_aes_128_cbc("
+            "additionalContext": "openssl-evp-aes: const EVP_CIPHER *c = EVP_aes_128_cbc();"
           }
         ]
       },
@@ -143,12 +143,12 @@
           {
             "location": "conf/nginx.conf",
             "line": 5,
-            "additionalContext": "nginx-ssl-ciphers"
+            "additionalContext": "nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
           },
           {
             "location": "src/app.js",
             "line": 5,
-            "additionalContext": "node-createcipheriv"
+            "additionalContext": "node-createcipheriv: const c = crypto.createCipheriv('aes-256-gcm', key, iv);"
           }
         ]
       },
@@ -178,7 +178,7 @@
           {
             "location": "conf/sshd_config",
             "line": 4,
-            "additionalContext": "sshd-algorithm-list"
+            "additionalContext": "sshd-algorithm-list: Ciphers chacha20-poly1305@openssh.com,aes128-ctr"
           }
         ]
       },
@@ -209,7 +209,7 @@
           {
             "location": "conf/sshd_config",
             "line": 2,
-            "additionalContext": "sshd-algorithm-list"
+            "additionalContext": "sshd-algorithm-list: KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1"
           }
         ]
       },
@@ -241,7 +241,7 @@
           {
             "location": "src/main.go",
             "line": 21,
-            "additionalContext": "go-elliptic-curve: elliptic.P256()"
+            "additionalContext": "go-elliptic-curve: _, _ = ecdsa.GenerateKey(elliptic.P256(), rand.Reader)"
           }
         ]
       },
@@ -273,7 +273,7 @@
           {
             "location": "src/app.py",
             "line": 6,
-            "additionalContext": "py-ec-generate: ec.generate_private_key(ec.SECP384R1"
+            "additionalContext": "py-ec-generate: ec_key = ec.generate_private_key(ec.SECP384R1())"
           }
         ]
       },
@@ -304,7 +304,7 @@
           {
             "location": "conf/nginx.conf",
             "line": 5,
-            "additionalContext": "nginx-ssl-ciphers"
+            "additionalContext": "nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
           }
         ]
       },
@@ -336,7 +336,7 @@
           {
             "location": "conf/nginx.conf",
             "line": 6,
-            "additionalContext": "nginx-ssl-ecdh-curve"
+            "additionalContext": "nginx-ssl-ecdh-curve: ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;"
           }
         ]
       },
@@ -367,12 +367,12 @@
           {
             "location": "conf/nginx.conf",
             "line": 5,
-            "additionalContext": "nginx-ssl-ciphers"
+            "additionalContext": "nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
           },
           {
             "location": "src/main.go",
             "line": 21,
-            "additionalContext": "go-ecdsa: ecdsa.GenerateKey("
+            "additionalContext": "go-ecdsa: _, _ = ecdsa.GenerateKey(elliptic.P256(), rand.Reader)"
           }
         ]
       },
@@ -404,7 +404,7 @@
           {
             "location": "conf/sshd_config",
             "line": 3,
-            "additionalContext": "sshd-algorithm-list"
+            "additionalContext": "sshd-algorithm-list: HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256"
           }
         ]
       },
@@ -458,17 +458,17 @@
           {
             "location": "conf/sshd_config",
             "line": 3,
-            "additionalContext": "sshd-algorithm-list"
+            "additionalContext": "sshd-algorithm-list: HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256"
           },
           {
             "location": "scripts/gen.sh",
             "line": 4,
-            "additionalContext": "shell-ssh-keygen"
+            "additionalContext": "shell-ssh-keygen: ssh-keygen -t ed25519 -f id"
           },
           {
             "location": "src/main.go",
             "line": 22,
-            "additionalContext": "go-ed25519: ed25519.GenerateKey("
+            "additionalContext": "go-ed25519: _, _, _ = ed25519.GenerateKey(rand.Reader)"
           }
         ]
       },
@@ -498,17 +498,17 @@
           {
             "location": "src/app.js",
             "line": 3,
-            "additionalContext": "node-createhash"
+            "additionalContext": "node-createhash: const h = crypto.createHash('md5');"
           },
           {
             "location": "src/app.py",
             "line": 8,
-            "additionalContext": "py-hashlib-new"
+            "additionalContext": "py-hashlib-new: other = hashlib.new(\"md5\")"
           },
           {
             "location": "src/main.go",
             "line": 24,
-            "additionalContext": "go-md5: md5.New("
+            "additionalContext": "go-md5: _ = md5.New()"
           }
         ]
       },
@@ -539,7 +539,7 @@
           {
             "location": "src/main.go",
             "line": 27,
-            "additionalContext": "go-mlkem: mlkem.GenerateKey768("
+            "additionalContext": "go-mlkem: _, _ = mlkem.GenerateKey768()"
           }
         ]
       },
@@ -570,22 +570,22 @@
           {
             "location": "conf/nginx.conf",
             "line": 5,
-            "additionalContext": "nginx-ssl-ciphers"
+            "additionalContext": "nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
           },
           {
             "location": "conf/sshd_config",
             "line": 3,
-            "additionalContext": "sshd-algorithm-list"
+            "additionalContext": "sshd-algorithm-list: HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256"
           },
           {
             "location": "src/Crypto.java",
             "line": 7,
-            "additionalContext": "java-keypairgenerator"
+            "additionalContext": "java-keypairgenerator: KeyPairGenerator kpg = KeyPairGenerator.getInstance(\"RSA\");"
           },
           {
             "location": "src/tls.c",
             "line": 5,
-            "additionalContext": "openssl-evp-pkey"
+            "additionalContext": "openssl-evp-pkey: EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_RSA, NULL);"
           }
         ]
       },
@@ -622,12 +622,12 @@
           {
             "location": "src/app.js",
             "line": 4,
-            "additionalContext": "node-generatekeypair"
+            "additionalContext": "node-generatekeypair: const kp = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });"
           },
           {
             "location": "src/main.go",
             "line": 19,
-            "additionalContext": "go-rsa-generate: rsa.GenerateKey(rand.Reader, 2048"
+            "additionalContext": "go-rsa-generate: k, _ := rsa.GenerateKey(rand.Reader, 2048)"
           }
         ]
       },
@@ -659,7 +659,7 @@
           {
             "location": "scripts/gen.sh",
             "line": 3,
-            "additionalContext": "shell-openssl-newkey-rsa: -newkey rsa:3072"
+            "additionalContext": "shell-openssl-newkey-rsa: openssl req -x509 -newkey rsa:3072 -nodes -keyout k.pem -out c.pem"
           }
         ]
       },
@@ -691,7 +691,7 @@
           {
             "location": "src/app.py",
             "line": 5,
-            "additionalContext": "py-rsa-generate: rsa.generate_private_key(public_exponent=65537, key_size=4096"
+            "additionalContext": "py-rsa-generate: key = rsa.generate_private_key(public_exponent=65537, key_size=4096)"
           }
         ]
       },
@@ -721,22 +721,22 @@
           {
             "location": "conf/sshd_config",
             "line": 2,
-            "additionalContext": "sshd-algorithm-list"
+            "additionalContext": "sshd-algorithm-list: KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1"
           },
           {
             "location": "src/app.py",
             "line": 7,
-            "additionalContext": "py-hashlib"
+            "additionalContext": "py-hashlib: digest = hashlib.sha1(b\"data\").hexdigest()"
           },
           {
             "location": "src/main.go",
             "line": 25,
-            "additionalContext": "go-sha1: sha1.New("
+            "additionalContext": "go-sha1: _ = sha1.New()"
           },
           {
             "location": "src/tls.c",
             "line": 6,
-            "additionalContext": "openssl-evp-md"
+            "additionalContext": "openssl-evp-md: const EVP_MD *md = EVP_sha1();"
           }
         ]
       },
@@ -766,17 +766,17 @@
           {
             "location": "conf/nginx.conf",
             "line": 5,
-            "additionalContext": "nginx-ssl-ciphers"
+            "additionalContext": "nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
           },
           {
             "location": "conf/openssl.cnf",
             "line": 4,
-            "additionalContext": "openssl-cnf-default-md"
+            "additionalContext": "openssl-cnf-default-md: default_md = sha256"
           },
           {
             "location": "src/main.go",
             "line": 26,
-            "additionalContext": "go-sha256: sha256.New("
+            "additionalContext": "go-sha256: _ = sha256.New()"
           }
         ]
       },
@@ -806,7 +806,7 @@
           {
             "location": "conf/nginx.conf",
             "line": 5,
-            "additionalContext": "nginx-ssl-ciphers"
+            "additionalContext": "nginx-ssl-ciphers: ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5;"
           }
         ]
       },
@@ -837,17 +837,17 @@
           {
             "location": "conf/nginx.conf",
             "line": 6,
-            "additionalContext": "nginx-ssl-ecdh-curve"
+            "additionalContext": "nginx-ssl-ecdh-curve: ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;"
           },
           {
             "location": "conf/sshd_config",
             "line": 2,
-            "additionalContext": "sshd-algorithm-list"
+            "additionalContext": "sshd-algorithm-list: KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1"
           },
           {
             "location": "src/main.go",
             "line": 28,
-            "additionalContext": "go-tls-group"
+            "additionalContext": "go-tls-group: _ = tls.Config{CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519}}"
           }
         ]
       },
@@ -877,17 +877,17 @@
           {
             "location": "conf/nginx.conf",
             "line": 6,
-            "additionalContext": "nginx-ssl-ecdh-curve"
+            "additionalContext": "nginx-ssl-ecdh-curve: ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;"
           },
           {
             "location": "conf/sshd_config",
             "line": 2,
-            "additionalContext": "sshd-algorithm-list"
+            "additionalContext": "sshd-algorithm-list: KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha1"
           },
           {
             "location": "src/main.go",
             "line": 28,
-            "additionalContext": "go-tls-group"
+            "additionalContext": "go-tls-group: _ = tls.Config{CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519}}"
           }
         ]
       },

@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 // samples gives one line that each shipped rule must match, with the file name
@@ -150,8 +151,9 @@ func TestLongLinesSkipped(t *testing.T) {
 }
 
 func TestEvidenceNeverHoldsAWholeLongLine(t *testing.T) {
-	if got := clip(strings.Repeat("a ", 200)); len(got) > 110 {
-		t.Errorf("clip left %d bytes", len(got))
+	line := strings.Repeat("a ", 200)
+	if got := evidence(line, 0, 1); utf8.RuneCountInString(got) > maxEvidence+3 {
+		t.Errorf("evidence left %d runes", utf8.RuneCountInString(got))
 	}
 }
 
