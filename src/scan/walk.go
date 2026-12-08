@@ -1,7 +1,9 @@
 package scan
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -29,6 +31,7 @@ type walkEntry struct {
 	rel  string // slash-separated, relative to the root
 	abs  string
 	size int64
+	info fs.FileInfo // from Lstat during the walk; compared with the opened file
 }
 
 type walker struct {
@@ -39,16 +42,25 @@ type walker struct {
 }
 
 // walk lists the regular files under root in lexical order. It never follows
-// a symbolic link and never enters .git, node_modules or vendor. If root is a
-// file, that single file is returned.
+// a symbolic link (or a Windows junction, which Lstat reports as irregular)
+// and never enters .git, node_modules or vendor. If root is a regular file,
+// that single file is returned. A root that is itself a link or not a regular
+// file or directory is an error: following it would break the "never follows
+// links" promise, and reading a FIFO or device could block forever.
 func walk(root string, maxSize int64) (*walker, error) {
-	st, err := os.Stat(root)
+	st, err := os.Lstat(root)
 	if err != nil {
 		return nil, err
 	}
+	switch {
+	case st.Mode()&fs.ModeSymlink != 0:
+		return nil, fmt.Errorf("%s is a symbolic link; scan does not follow links, pass the target path instead", root)
+	case !st.IsDir() && !st.Mode().IsRegular():
+		return nil, fmt.Errorf("%s is not a regular file or directory (mode %s)", root, st.Mode().Type())
+	}
 	w := &walker{maxSize: maxSize, skipped: map[string]int{}}
 	if !st.IsDir() {
-		w.add(filepath.Base(root), root, st.Size())
+		w.add(filepath.Base(root), root, st)
 		return w, nil
 	}
 	err = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
@@ -78,7 +90,7 @@ func walk(root string, maxSize int64) (*walker, error) {
 				w.warnings = append(w.warnings, fmt.Sprintf("%s: %s", w.rel(root, p), oneLine(err.Error())))
 				return nil
 			}
-			w.add(w.rel(root, p), p, info.Size())
+			w.add(w.rel(root, p), p, info)
 		}
 		return nil
 	})
@@ -97,12 +109,48 @@ func (w *walker) rel(root, p string) string {
 	return filepath.ToSlash(r)
 }
 
-func (w *walker) add(rel, abs string, size int64) {
-	if size > w.maxSize {
+func (w *walker) add(rel, abs string, info fs.FileInfo) {
+	if info.Size() > w.maxSize {
 		w.skipped[SkipTooLarge]++
 		return
 	}
-	w.files = append(w.files, walkEntry{rel: rel, abs: abs, size: size})
+	w.files = append(w.files, walkEntry{rel: rel, abs: abs, size: info.Size(), info: info})
+}
+
+// errChanged reports a file that was replaced between the walk and the read.
+var errChanged = errors.New("file changed during the scan (replaced by another file, link or special file); not read")
+
+// errTooLarge reports a file that grew past the size cap after the walk.
+var errTooLarge = errors.New("file grew past the size cap during the scan")
+
+// readEntry reads a file found by the walk. The size cap is enforced while
+// reading (never more than maxSize+1 bytes are read), so a file that grows
+// after the walk cannot make the scanner read more than the cap. The opened
+// file must be the same regular file the walk saw; a file swapped for a link,
+// FIFO or device in between is not read. On Unix the open itself uses
+// O_NOFOLLOW and O_NONBLOCK so it neither follows a swapped-in link nor
+// blocks on a swapped-in FIFO.
+func readEntry(e walkEntry, maxSize int64) ([]byte, error) {
+	f, err := openNoFollow(e.abs)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !st.Mode().IsRegular() || (e.info != nil && !os.SameFile(e.info, st)) {
+		return nil, errChanged
+	}
+	data, err := io.ReadAll(io.LimitReader(f, maxSize+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(data)) > maxSize {
+		return nil, errTooLarge
+	}
+	return data, nil
 }
 
 // looksBinary reports whether the data has a NUL byte in its first 8000 bytes.
