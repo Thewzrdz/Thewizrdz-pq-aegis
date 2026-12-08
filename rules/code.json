@@ -1,0 +1,716 @@
+{
+ "schema_version": "1",
+ "rules": [
+  {
+   "id": "go-rsa-generate",
+   "description": "Go crypto/rsa key generation",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\brsa\\.GenerateKey\\((?:\\s*[\\w.]+\\s*,\\s*(\\d+))?",
+   "algorithm": "RSA",
+   "param_group": 1
+  },
+  {
+   "id": "go-rsa-use",
+   "description": "Go crypto/rsa sign, verify, encrypt or decrypt",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\brsa\\.(?:SignPKCS1v15|SignPSS|VerifyPKCS1v15|VerifyPSS|EncryptOAEP|DecryptOAEP|EncryptPKCS1v15|DecryptPKCS1v15)\\(",
+   "algorithm": "RSA"
+  },
+  {
+   "id": "go-ecdsa",
+   "description": "Go crypto/ecdsa key generation, sign or verify",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\becdsa\\.(?:GenerateKey|Sign|SignASN1|Verify|VerifyASN1)\\(",
+   "algorithm": "ECDSA"
+  },
+  {
+   "id": "go-elliptic-curve",
+   "description": "Go crypto/elliptic curve selection",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\belliptic\\.(P224|P256|P384|P521)\\(\\)",
+   "algorithm": "EC",
+   "param_group": 1
+  },
+  {
+   "id": "go-ecdh",
+   "description": "Go crypto/ecdh key exchange",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\becdh\\.(X25519|P256|P384|P521)\\(\\)",
+   "name_group": 1
+  },
+  {
+   "id": "go-ed25519",
+   "description": "Go crypto/ed25519 key generation, sign or verify",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\bed25519\\.(?:GenerateKey|Sign|Verify|NewKeyFromSeed)\\(",
+   "algorithm": "Ed25519"
+  },
+  {
+   "id": "go-dsa",
+   "description": "Go crypto/dsa key generation",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\bdsa\\.GenerateKey\\(",
+   "algorithm": "DSA"
+  },
+  {
+   "id": "go-mlkem",
+   "description": "Go crypto/mlkem key generation",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\bmlkem\\.\\w*?(768|1024)\\(",
+   "algorithm": "ML-KEM",
+   "param_group": 1
+  },
+  {
+   "id": "go-tls-group",
+   "description": "Go crypto/tls key exchange group constant",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\btls\\.(X25519MLKEM768|CurveP256|CurveP384|CurveP521|X25519)\\b",
+   "name_group": 1
+  },
+  {
+   "id": "go-md5",
+   "description": "Go crypto/md5",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\bmd5\\.(?:New|Sum)\\(",
+   "algorithm": "MD5"
+  },
+  {
+   "id": "go-sha1",
+   "description": "Go crypto/sha1",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\bsha1\\.(?:New|Sum)\\(",
+   "algorithm": "SHA-1"
+  },
+  {
+   "id": "go-sha256",
+   "description": "Go crypto/sha256",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\bsha256\\.(?:New|Sum256)\\(",
+   "algorithm": "SHA-256"
+  },
+  {
+   "id": "go-sha512",
+   "description": "Go crypto/sha512",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\bsha512\\.(?:New|Sum512)\\(",
+   "algorithm": "SHA-512"
+  },
+  {
+   "id": "go-des",
+   "description": "Go crypto/des single DES",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\bdes\\.NewCipher\\(",
+   "algorithm": "DES"
+  },
+  {
+   "id": "go-3des",
+   "description": "Go crypto/des triple DES",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\bdes\\.NewTripleDESCipher\\(",
+   "algorithm": "3DES"
+  },
+  {
+   "id": "go-rc4",
+   "description": "Go crypto/rc4",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\brc4\\.NewCipher\\(",
+   "algorithm": "RC4"
+  },
+  {
+   "id": "go-aes",
+   "description": "Go crypto/aes (key size is not visible to the pattern)",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\baes\\.NewCipher\\(",
+   "algorithm": "AES"
+  },
+  {
+   "id": "go-chacha20poly1305",
+   "description": "Go chacha20poly1305",
+   "kind": "code",
+   "files": [
+    "*.go"
+   ],
+   "pattern": "\\bchacha20poly1305\\.New(?:X)?\\(",
+   "algorithm": "ChaCha20-Poly1305"
+  },
+  {
+   "id": "py-rsa-generate",
+   "description": "Python cryptography RSA key generation",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\brsa\\.generate_private_key\\((?:[^)]*?key_size\\s*=\\s*(\\d+))?",
+   "algorithm": "RSA",
+   "param_group": 1
+  },
+  {
+   "id": "py-ec-generate",
+   "description": "Python cryptography elliptic curve key generation",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\bec\\.generate_private_key\\(\\s*(?:ec\\.)?(\\w+)",
+   "algorithm": "EC",
+   "param_group": 1
+  },
+  {
+   "id": "py-ecdsa",
+   "description": "Python cryptography ECDSA signature algorithm",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\bec\\.ECDSA\\(",
+   "algorithm": "ECDSA"
+  },
+  {
+   "id": "py-ecdh",
+   "description": "Python cryptography ECDH key exchange",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\bec\\.ECDH\\(\\)",
+   "algorithm": "ECDH"
+  },
+  {
+   "id": "py-ed25519",
+   "description": "Python cryptography Ed25519 keys",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\bEd25519(?:Private|Public)Key\\b",
+   "algorithm": "Ed25519"
+  },
+  {
+   "id": "py-x25519",
+   "description": "Python cryptography X25519 keys",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\bX25519(?:Private|Public)Key\\b",
+   "algorithm": "X25519"
+  },
+  {
+   "id": "py-dsa",
+   "description": "Python cryptography DSA key generation",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\bdsa\\.generate_private_key\\(",
+   "algorithm": "DSA"
+  },
+  {
+   "id": "py-dh",
+   "description": "Python cryptography Diffie-Hellman parameters",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\bdh\\.generate_parameters\\(",
+   "algorithm": "DH"
+  },
+  {
+   "id": "py-hashlib",
+   "description": "Python hashlib named constructor",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\bhashlib\\.(md5|sha1|sha224|sha256|sha384|sha512|sha3_256|sha3_384|sha3_512)\\(",
+   "name_group": 1
+  },
+  {
+   "id": "py-hashlib-new",
+   "description": "Python hashlib.new with an algorithm name",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\bhashlib\\.new\\(\\s*['\"]([\\w-]+)['\"]",
+   "name_group": 1
+  },
+  {
+   "id": "py-hashes",
+   "description": "Python cryptography hash classes",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\bhashes\\.(MD5|SHA1|SHA256|SHA384|SHA512)\\(\\)",
+   "name_group": 1
+  },
+  {
+   "id": "py-aes",
+   "description": "Python cryptography AES (key size is not visible to the pattern)",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\balgorithms\\.AES\\(|\\bAESGCM\\(|\\bAESCCM\\(",
+   "algorithm": "AES"
+  },
+  {
+   "id": "py-legacy-cipher",
+   "description": "Python cryptography TripleDES or ARC4",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\balgorithms\\.(TripleDES|ARC4)\\(",
+   "name_group": 1
+  },
+  {
+   "id": "py-chacha",
+   "description": "Python cryptography ChaCha20Poly1305",
+   "kind": "code",
+   "files": [
+    "*.py"
+   ],
+   "pattern": "\\bChaCha20Poly1305\\(",
+   "algorithm": "ChaCha20-Poly1305"
+  },
+  {
+   "id": "java-keypairgenerator",
+   "description": "Java KeyPairGenerator.getInstance",
+   "kind": "code",
+   "files": [
+    "*.java",
+    "*.kt"
+   ],
+   "pattern": "\\bKeyPairGenerator\\.getInstance\\(\\s*\"([^\"]+)\\\"",
+   "name_group": 1
+  },
+  {
+   "id": "java-cipher",
+   "description": "Java Cipher.getInstance transformation",
+   "kind": "code",
+   "files": [
+    "*.java",
+    "*.kt"
+   ],
+   "pattern": "\\bCipher\\.getInstance\\(\\s*\"([^\"]+)\\\"",
+   "name_group": 1
+  },
+  {
+   "id": "java-signature",
+   "description": "Java Signature.getInstance",
+   "kind": "code",
+   "files": [
+    "*.java",
+    "*.kt"
+   ],
+   "pattern": "\\bSignature\\.getInstance\\(\\s*\"([^\"]+)\\\"",
+   "name_group": 1
+  },
+  {
+   "id": "java-messagedigest",
+   "description": "Java MessageDigest.getInstance",
+   "kind": "code",
+   "files": [
+    "*.java",
+    "*.kt"
+   ],
+   "pattern": "\\bMessageDigest\\.getInstance\\(\\s*\"([^\"]+)\\\"",
+   "name_group": 1
+  },
+  {
+   "id": "java-keyagreement",
+   "description": "Java KeyAgreement.getInstance",
+   "kind": "code",
+   "files": [
+    "*.java",
+    "*.kt"
+   ],
+   "pattern": "\\bKeyAgreement\\.getInstance\\(\\s*\"([^\"]+)\\\"",
+   "name_group": 1
+  },
+  {
+   "id": "java-keygenerator",
+   "description": "Java KeyGenerator.getInstance",
+   "kind": "code",
+   "files": [
+    "*.java",
+    "*.kt"
+   ],
+   "pattern": "\\bKeyGenerator\\.getInstance\\(\\s*\"([^\"]+)\\\"",
+   "name_group": 1
+  },
+  {
+   "id": "openssl-evp-pkey",
+   "description": "OpenSSL EVP_PKEY key type constant",
+   "kind": "code",
+   "files": [
+    "*.c",
+    "*.h",
+    "*.cc",
+    "*.cpp",
+    "*.cxx",
+    "*.hpp"
+   ],
+   "pattern": "\\bEVP_PKEY_(RSA|EC|ED25519|ED448|X25519|X448|DSA|DH)\\b",
+   "name_group": 1
+  },
+  {
+   "id": "openssl-rsa-keygen-bits",
+   "description": "OpenSSL RSA key size",
+   "kind": "code",
+   "files": [
+    "*.c",
+    "*.h",
+    "*.cc",
+    "*.cpp",
+    "*.cxx",
+    "*.hpp"
+   ],
+   "pattern": "\\bEVP_PKEY_CTX_set_rsa_keygen_bits\\(\\s*[\\w>*&-]+\\s*,\\s*(\\d+)",
+   "algorithm": "RSA",
+   "param_group": 1
+  },
+  {
+   "id": "openssl-rsa-generate",
+   "description": "OpenSSL RSA_generate_key",
+   "kind": "code",
+   "files": [
+    "*.c",
+    "*.h",
+    "*.cc",
+    "*.cpp",
+    "*.cxx",
+    "*.hpp"
+   ],
+   "pattern": "\\bRSA_generate_key(?:_ex)?\\(",
+   "algorithm": "RSA"
+  },
+  {
+   "id": "openssl-ec-curve",
+   "description": "OpenSSL EC_KEY_new_by_curve_name",
+   "kind": "code",
+   "files": [
+    "*.c",
+    "*.h",
+    "*.cc",
+    "*.cpp",
+    "*.cxx",
+    "*.hpp"
+   ],
+   "pattern": "\\bEC_KEY_new_by_curve_name\\(\\s*NID_(\\w+)",
+   "algorithm": "EC",
+   "param_group": 1
+  },
+  {
+   "id": "openssl-evp-md",
+   "description": "OpenSSL EVP digest",
+   "kind": "code",
+   "files": [
+    "*.c",
+    "*.h",
+    "*.cc",
+    "*.cpp",
+    "*.cxx",
+    "*.hpp"
+   ],
+   "pattern": "\\bEVP_(md5|sha1|sha224|sha256|sha384|sha512)\\(\\)",
+   "name_group": 1
+  },
+  {
+   "id": "openssl-digest-func",
+   "description": "OpenSSL one-shot MD5 or SHA1",
+   "kind": "code",
+   "files": [
+    "*.c",
+    "*.h",
+    "*.cc",
+    "*.cpp",
+    "*.cxx",
+    "*.hpp"
+   ],
+   "pattern": "\\b(MD5|SHA1)(?:_Init)?\\(",
+   "name_group": 1
+  },
+  {
+   "id": "openssl-evp-aes",
+   "description": "OpenSSL EVP AES",
+   "kind": "code",
+   "files": [
+    "*.c",
+    "*.h",
+    "*.cc",
+    "*.cpp",
+    "*.cxx",
+    "*.hpp"
+   ],
+   "pattern": "\\bEVP_aes_(128|192|256)_\\w+\\(",
+   "algorithm": "AES",
+   "param_group": 1
+  },
+  {
+   "id": "openssl-evp-3des",
+   "description": "OpenSSL EVP triple DES",
+   "kind": "code",
+   "files": [
+    "*.c",
+    "*.h",
+    "*.cc",
+    "*.cpp",
+    "*.cxx",
+    "*.hpp"
+   ],
+   "pattern": "\\bEVP_des_ede3\\w*\\(",
+   "algorithm": "3DES"
+  },
+  {
+   "id": "openssl-evp-des",
+   "description": "OpenSSL EVP single DES",
+   "kind": "code",
+   "files": [
+    "*.c",
+    "*.h",
+    "*.cc",
+    "*.cpp",
+    "*.cxx",
+    "*.hpp"
+   ],
+   "pattern": "\\bEVP_des_(?:cbc|ecb)\\(",
+   "algorithm": "DES"
+  },
+  {
+   "id": "openssl-evp-rc4",
+   "description": "OpenSSL EVP RC4",
+   "kind": "code",
+   "files": [
+    "*.c",
+    "*.h",
+    "*.cc",
+    "*.cpp",
+    "*.cxx",
+    "*.hpp"
+   ],
+   "pattern": "\\bEVP_rc4\\w*\\(",
+   "algorithm": "RC4"
+  },
+  {
+   "id": "node-createhash",
+   "description": "Node.js crypto.createHash",
+   "kind": "code",
+   "files": [
+    "*.js",
+    "*.mjs",
+    "*.cjs",
+    "*.ts"
+   ],
+   "pattern": "\\bcreateHash\\(\\s*['\"]([\\w-]+)['\"]",
+   "name_group": 1
+  },
+  {
+   "id": "node-createcipheriv",
+   "description": "Node.js crypto.createCipheriv",
+   "kind": "code",
+   "files": [
+    "*.js",
+    "*.mjs",
+    "*.cjs",
+    "*.ts"
+   ],
+   "pattern": "\\bcreate(?:Cipheriv|Decipheriv)\\(\\s*['\"]([\\w-]+)['\"]",
+   "name_group": 1
+  },
+  {
+   "id": "node-createsign",
+   "description": "Node.js crypto.createSign or createVerify",
+   "kind": "code",
+   "files": [
+    "*.js",
+    "*.mjs",
+    "*.cjs",
+    "*.ts"
+   ],
+   "pattern": "\\bcreate(?:Sign|Verify)\\(\\s*['\"]([\\w-]+)['\"]",
+   "name_group": 1
+  },
+  {
+   "id": "node-generatekeypair",
+   "description": "Node.js crypto.generateKeyPair",
+   "kind": "code",
+   "files": [
+    "*.js",
+    "*.mjs",
+    "*.cjs",
+    "*.ts"
+   ],
+   "pattern": "\\bgenerateKeyPair(?:Sync)?\\(\\s*['\"](\\w+)['\"](?:[^)]*?modulusLength\\s*:\\s*(\\d+))?",
+   "param_group": 2,
+   "name_group": 1
+  },
+  {
+   "id": "node-createecdh",
+   "description": "Node.js crypto.createECDH",
+   "kind": "code",
+   "files": [
+    "*.js",
+    "*.mjs",
+    "*.cjs",
+    "*.ts"
+   ],
+   "pattern": "\\bcreateECDH\\(",
+   "algorithm": "ECDH"
+  },
+  {
+   "id": "node-webcrypto",
+   "description": "Node.js or browser WebCrypto algorithm name",
+   "kind": "code",
+   "files": [
+    "*.js",
+    "*.mjs",
+    "*.cjs",
+    "*.ts"
+   ],
+   "pattern": "\\bname\\s*:\\s*['\"](RSA-OAEP|RSASSA-PKCS1-v1_5|RSA-PSS|ECDSA|ECDH|Ed25519|X25519)['\"]",
+   "name_group": 1
+  },
+  {
+   "id": "shell-openssl-genrsa",
+   "description": "openssl genrsa command",
+   "kind": "code",
+   "files": [
+    "*.sh",
+    "Makefile",
+    "makefile",
+    "*.mk",
+    "Dockerfile",
+    "Dockerfile.*",
+    "*.yml",
+    "*.yaml"
+   ],
+   "pattern": "\\bopenssl\\s+genrsa\\b(?:[^\\n]*?\\s(\\d{3,5})\\b)?",
+   "algorithm": "RSA",
+   "param_group": 1
+  },
+  {
+   "id": "shell-openssl-newkey-rsa",
+   "description": "openssl req -newkey rsa:N",
+   "kind": "code",
+   "files": [
+    "*.sh",
+    "Makefile",
+    "makefile",
+    "*.mk",
+    "Dockerfile",
+    "Dockerfile.*",
+    "*.yml",
+    "*.yaml"
+   ],
+   "pattern": "-newkey\\s+rsa:(\\d+)",
+   "algorithm": "RSA",
+   "param_group": 1
+  },
+  {
+   "id": "shell-openssl-ecparam",
+   "description": "openssl ecparam command",
+   "kind": "code",
+   "files": [
+    "*.sh",
+    "Makefile",
+    "makefile",
+    "*.mk",
+    "Dockerfile",
+    "Dockerfile.*",
+    "*.yml",
+    "*.yaml"
+   ],
+   "pattern": "\\bopenssl\\s+ecparam\\b[^\\n]*?-name\\s+(\\w+)",
+   "algorithm": "EC",
+   "param_group": 1
+  },
+  {
+   "id": "shell-openssl-dgst",
+   "description": "openssl dgst command with a legacy or SHA-2 digest",
+   "kind": "code",
+   "files": [
+    "*.sh",
+    "Makefile",
+    "makefile",
+    "*.mk",
+    "Dockerfile",
+    "Dockerfile.*",
+    "*.yml",
+    "*.yaml"
+   ],
+   "pattern": "\\bopenssl\\s+dgst\\s+-(md5|sha1|sha256|sha384|sha512)\\b",
+   "name_group": 1
+  },
+  {
+   "id": "shell-ssh-keygen",
+   "description": "ssh-keygen -t type",
+   "kind": "code",
+   "files": [
+    "*.sh",
+    "Makefile",
+    "makefile",
+    "*.mk",
+    "Dockerfile",
+    "Dockerfile.*",
+    "*.yml",
+    "*.yaml"
+   ],
+   "pattern": "\\bssh-keygen\\b[^\\n]*?\\s-t\\s+(\\w+)",
+   "name_group": 1
+  }
+ ]
+}

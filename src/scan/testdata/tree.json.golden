@@ -1,0 +1,626 @@
+{
+  "schema_version": "1",
+  "tool": "aegis test",
+  "scanned_at": "2026-12-08T12:00:00Z",
+  "root": "tree",
+  "rules_loaded": 67,
+  "summary": {
+    "files_scanned": 16,
+    "files_skipped": {},
+    "findings": 53,
+    "by_classification": {
+      "hybrid": 3,
+      "post-quantum": 1,
+      "quantum-resistant": 7,
+      "quantum-vulnerable": 29,
+      "unknown": 2,
+      "weakened": 11
+    }
+  },
+  "findings": [
+    {
+      "kind": "certificate",
+      "path": "certs/ecdsa-p256.pem",
+      "line": 1,
+      "algorithm": "ECDSA",
+      "parameter": "P-256",
+      "primitive": "signature",
+      "classification": "quantum-vulnerable",
+      "certificate": {
+        "subject": "CN=aegis-test-ecdsa-p256,O=aegis test fixtures (not real)",
+        "issuer": "CN=aegis-test-ecdsa-p256,O=aegis test fixtures (not real)",
+        "signature_algorithm": "ECDSA-SHA256",
+        "signature_family": "ECDSA",
+        "signature_classification": "quantum-vulnerable",
+        "public_key_algorithm": "ECDSA-P-256",
+        "public_key_classification": "quantum-vulnerable",
+        "public_key_bits": 256,
+        "public_key_curve": "P-256",
+        "not_before": "2026-01-01T00:00:00Z",
+        "not_after": "2036-01-01T00:00:00Z",
+        "expired": false,
+        "sha256_fingerprint": "84161f962def774c661db55a73dbb15b0be4680d3d6831eca2aa71efc0d4f2f0"
+      }
+    },
+    {
+      "kind": "certificate",
+      "path": "certs/ecdsa-p384-expired.crt",
+      "line": 1,
+      "algorithm": "ECDSA",
+      "parameter": "P-384",
+      "primitive": "signature",
+      "classification": "quantum-vulnerable",
+      "certificate": {
+        "subject": "CN=aegis-test-ecdsa-p384-expired,O=aegis test fixtures (not real)",
+        "issuer": "CN=aegis-test-ecdsa-p384-expired,O=aegis test fixtures (not real)",
+        "signature_algorithm": "ECDSA-SHA384",
+        "signature_family": "ECDSA",
+        "signature_classification": "quantum-vulnerable",
+        "public_key_algorithm": "ECDSA-P-384",
+        "public_key_classification": "quantum-vulnerable",
+        "public_key_bits": 384,
+        "public_key_curve": "P-384",
+        "not_before": "2019-01-01T00:00:00Z",
+        "not_after": "2020-01-01T00:00:00Z",
+        "expired": true,
+        "sha256_fingerprint": "e8689c5f01270001cf28e0f3e073259fdc7986181148504f5e65aad83381e035"
+      }
+    },
+    {
+      "kind": "certificate",
+      "path": "certs/ed25519.der",
+      "algorithm": "Ed25519",
+      "primitive": "signature",
+      "classification": "quantum-vulnerable",
+      "certificate": {
+        "subject": "CN=aegis-test-ed25519,O=aegis test fixtures (not real)",
+        "issuer": "CN=aegis-test-ed25519,O=aegis test fixtures (not real)",
+        "signature_algorithm": "Ed25519",
+        "signature_family": "Ed25519",
+        "signature_classification": "quantum-vulnerable",
+        "public_key_algorithm": "Ed25519",
+        "public_key_classification": "quantum-vulnerable",
+        "public_key_bits": 256,
+        "not_before": "2026-01-01T00:00:00Z",
+        "not_after": "2036-01-01T00:00:00Z",
+        "expired": false,
+        "sha256_fingerprint": "59a6ab8962928abc69ce6bc247b1a2d103ce9796209334e5435aa36403a83b8d"
+      }
+    },
+    {
+      "kind": "key",
+      "path": "certs/request.csr",
+      "line": 1,
+      "algorithm": "ECDSA",
+      "parameter": "P-256",
+      "primitive": "signature",
+      "classification": "quantum-vulnerable",
+      "key": {
+        "type": "certificate-request",
+        "format": "CERTIFICATE REQUEST"
+      }
+    },
+    {
+      "kind": "certificate",
+      "path": "certs/rsa2048.crt.pem",
+      "line": 1,
+      "algorithm": "RSA",
+      "parameter": "2048",
+      "primitive": "signature",
+      "classification": "quantum-vulnerable",
+      "certificate": {
+        "subject": "CN=aegis-test-rsa2048,O=aegis test fixtures (not real)",
+        "issuer": "CN=aegis-test-rsa2048,O=aegis test fixtures (not real)",
+        "signature_algorithm": "SHA256-RSA",
+        "signature_family": "RSA",
+        "signature_classification": "quantum-vulnerable",
+        "public_key_algorithm": "RSA-2048",
+        "public_key_classification": "quantum-vulnerable",
+        "public_key_bits": 2048,
+        "not_before": "2026-01-01T00:00:00Z",
+        "not_after": "2036-01-01T00:00:00Z",
+        "expired": false,
+        "sha256_fingerprint": "a6f44d345d131d945aab8913f84ce8b90718a2790b062ea5d9a05934e010f54a"
+      }
+    },
+    {
+      "kind": "key",
+      "path": "certs/rsa3072.pub.pem",
+      "line": 1,
+      "algorithm": "RSA",
+      "parameter": "3072",
+      "primitive": "public-key-encryption",
+      "classification": "quantum-vulnerable",
+      "key": {
+        "type": "public-key",
+        "format": "PUBLIC KEY"
+      }
+    },
+    {
+      "kind": "config",
+      "path": "conf/nginx.conf",
+      "line": 5,
+      "algorithm": "AES",
+      "parameter": "128",
+      "primitive": "symmetric-cipher",
+      "classification": "weakened",
+      "rule": "nginx-ssl-ciphers",
+      "evidence": "AES"
+    },
+    {
+      "kind": "config",
+      "path": "conf/nginx.conf",
+      "line": 5,
+      "algorithm": "AES",
+      "parameter": "256",
+      "primitive": "symmetric-cipher",
+      "classification": "quantum-resistant",
+      "rule": "nginx-ssl-ciphers",
+      "evidence": "AES"
+    },
+    {
+      "kind": "config",
+      "path": "conf/nginx.conf",
+      "line": 5,
+      "algorithm": "ECDH",
+      "primitive": "key-exchange",
+      "classification": "quantum-vulnerable",
+      "rule": "nginx-ssl-ciphers",
+      "evidence": "ECDH"
+    },
+    {
+      "kind": "config",
+      "path": "conf/nginx.conf",
+      "line": 5,
+      "algorithm": "ECDSA",
+      "primitive": "signature",
+      "classification": "quantum-vulnerable",
+      "rule": "nginx-ssl-ciphers",
+      "evidence": "ECDSA"
+    },
+    {
+      "kind": "config",
+      "path": "conf/nginx.conf",
+      "line": 5,
+      "algorithm": "RSA",
+      "primitive": "public-key-encryption",
+      "classification": "quantum-vulnerable",
+      "rule": "nginx-ssl-ciphers",
+      "evidence": "RSA"
+    },
+    {
+      "kind": "config",
+      "path": "conf/nginx.conf",
+      "line": 5,
+      "algorithm": "SHA-256",
+      "primitive": "hash",
+      "classification": "quantum-resistant",
+      "rule": "nginx-ssl-ciphers",
+      "evidence": "SHA-256"
+    },
+    {
+      "kind": "config",
+      "path": "conf/nginx.conf",
+      "line": 5,
+      "algorithm": "SHA-384",
+      "primitive": "hash",
+      "classification": "quantum-resistant",
+      "rule": "nginx-ssl-ciphers",
+      "evidence": "SHA-384"
+    },
+    {
+      "kind": "config",
+      "path": "conf/nginx.conf",
+      "line": 6,
+      "algorithm": "ECDH",
+      "parameter": "P-256",
+      "primitive": "key-exchange",
+      "classification": "quantum-vulnerable",
+      "rule": "nginx-ssl-ecdh-curve",
+      "evidence": "ECDH"
+    },
+    {
+      "kind": "config",
+      "path": "conf/nginx.conf",
+      "line": 6,
+      "algorithm": "X25519",
+      "primitive": "key-exchange",
+      "classification": "quantum-vulnerable",
+      "rule": "nginx-ssl-ecdh-curve",
+      "evidence": "X25519"
+    },
+    {
+      "kind": "config",
+      "path": "conf/nginx.conf",
+      "line": 6,
+      "algorithm": "X25519MLKEM768",
+      "primitive": "key-exchange",
+      "classification": "hybrid",
+      "rule": "nginx-ssl-ecdh-curve",
+      "evidence": "X25519MLKEM768"
+    },
+    {
+      "kind": "config",
+      "path": "conf/openssl.cnf",
+      "line": 3,
+      "algorithm": "RSA",
+      "parameter": "2048",
+      "primitive": "public-key-encryption",
+      "classification": "quantum-vulnerable",
+      "rule": "openssl-cnf-default-bits",
+      "evidence": "default_bits = 2048"
+    },
+    {
+      "kind": "config",
+      "path": "conf/openssl.cnf",
+      "line": 4,
+      "algorithm": "SHA-256",
+      "primitive": "hash",
+      "classification": "quantum-resistant",
+      "rule": "openssl-cnf-default-md",
+      "evidence": "SHA-256"
+    },
+    {
+      "kind": "config",
+      "path": "conf/sshd_config",
+      "line": 2,
+      "algorithm": "DH",
+      "primitive": "key-exchange",
+      "classification": "quantum-vulnerable",
+      "rule": "sshd-algorithm-list",
+      "evidence": "DH"
+    },
+    {
+      "kind": "config",
+      "path": "conf/sshd_config",
+      "line": 2,
+      "algorithm": "SHA-1",
+      "primitive": "hash",
+      "classification": "weakened",
+      "rule": "sshd-algorithm-list",
+      "evidence": "SHA-1"
+    },
+    {
+      "kind": "config",
+      "path": "conf/sshd_config",
+      "line": 2,
+      "algorithm": "X25519",
+      "primitive": "key-exchange",
+      "classification": "quantum-vulnerable",
+      "rule": "sshd-algorithm-list",
+      "evidence": "X25519"
+    },
+    {
+      "kind": "config",
+      "path": "conf/sshd_config",
+      "line": 2,
+      "algorithm": "X25519MLKEM768",
+      "primitive": "key-exchange",
+      "classification": "hybrid",
+      "rule": "sshd-algorithm-list",
+      "evidence": "X25519MLKEM768"
+    },
+    {
+      "kind": "config",
+      "path": "conf/sshd_config",
+      "line": 3,
+      "algorithm": "ECDSA",
+      "parameter": "P-256",
+      "primitive": "signature",
+      "classification": "quantum-vulnerable",
+      "rule": "sshd-algorithm-list",
+      "evidence": "ECDSA"
+    },
+    {
+      "kind": "config",
+      "path": "conf/sshd_config",
+      "line": 3,
+      "algorithm": "Ed25519",
+      "primitive": "signature",
+      "classification": "quantum-vulnerable",
+      "rule": "sshd-algorithm-list",
+      "evidence": "Ed25519"
+    },
+    {
+      "kind": "config",
+      "path": "conf/sshd_config",
+      "line": 3,
+      "algorithm": "RSA",
+      "primitive": "public-key-encryption",
+      "classification": "quantum-vulnerable",
+      "rule": "sshd-algorithm-list",
+      "evidence": "RSA"
+    },
+    {
+      "kind": "config",
+      "path": "conf/sshd_config",
+      "line": 4,
+      "algorithm": "AES",
+      "parameter": "128",
+      "primitive": "symmetric-cipher",
+      "classification": "weakened",
+      "rule": "sshd-algorithm-list",
+      "evidence": "AES"
+    },
+    {
+      "kind": "config",
+      "path": "conf/sshd_config",
+      "line": 4,
+      "algorithm": "ChaCha20-Poly1305",
+      "primitive": "authenticated-encryption",
+      "classification": "quantum-resistant",
+      "rule": "sshd-algorithm-list",
+      "evidence": "ChaCha20-Poly1305"
+    },
+    {
+      "kind": "code",
+      "path": "scripts/gen.sh",
+      "line": 3,
+      "algorithm": "RSA",
+      "parameter": "3072",
+      "primitive": "public-key-encryption",
+      "classification": "quantum-vulnerable",
+      "rule": "shell-openssl-newkey-rsa",
+      "evidence": "-newkey rsa:3072"
+    },
+    {
+      "kind": "code",
+      "path": "scripts/gen.sh",
+      "line": 4,
+      "algorithm": "Ed25519",
+      "primitive": "signature",
+      "classification": "quantum-vulnerable",
+      "rule": "shell-ssh-keygen",
+      "evidence": "Ed25519"
+    },
+    {
+      "kind": "code",
+      "path": "src/Crypto.java",
+      "line": 7,
+      "algorithm": "RSA",
+      "primitive": "public-key-encryption",
+      "classification": "quantum-vulnerable",
+      "rule": "java-keypairgenerator",
+      "evidence": "RSA"
+    },
+    {
+      "kind": "code",
+      "path": "src/Crypto.java",
+      "line": 8,
+      "algorithm": "AES",
+      "primitive": "symmetric-cipher",
+      "classification": "unknown",
+      "rule": "java-cipher",
+      "evidence": "AES"
+    },
+    {
+      "kind": "code",
+      "path": "src/Crypto.java",
+      "line": 9,
+      "algorithm": "3DES",
+      "primitive": "symmetric-cipher",
+      "classification": "weakened",
+      "rule": "java-cipher",
+      "evidence": "3DES"
+    },
+    {
+      "kind": "code",
+      "path": "src/app.js",
+      "line": 3,
+      "algorithm": "MD5",
+      "primitive": "hash",
+      "classification": "weakened",
+      "rule": "node-createhash",
+      "evidence": "MD5"
+    },
+    {
+      "kind": "code",
+      "path": "src/app.js",
+      "line": 4,
+      "algorithm": "RSA",
+      "parameter": "2048",
+      "primitive": "public-key-encryption",
+      "classification": "quantum-vulnerable",
+      "rule": "node-generatekeypair",
+      "evidence": "RSA"
+    },
+    {
+      "kind": "code",
+      "path": "src/app.js",
+      "line": 5,
+      "algorithm": "AES",
+      "parameter": "256",
+      "primitive": "symmetric-cipher",
+      "classification": "quantum-resistant",
+      "rule": "node-createcipheriv",
+      "evidence": "AES"
+    },
+    {
+      "kind": "code",
+      "path": "src/app.py",
+      "line": 5,
+      "algorithm": "RSA",
+      "parameter": "4096",
+      "primitive": "public-key-encryption",
+      "classification": "quantum-vulnerable",
+      "rule": "py-rsa-generate",
+      "evidence": "rsa.generate_private_key(public_exponent=65537, key_size=4096"
+    },
+    {
+      "kind": "code",
+      "path": "src/app.py",
+      "line": 6,
+      "algorithm": "EC",
+      "parameter": "P-384",
+      "primitive": "unknown",
+      "classification": "quantum-vulnerable",
+      "rule": "py-ec-generate",
+      "evidence": "ec.generate_private_key(ec.SECP384R1"
+    },
+    {
+      "kind": "code",
+      "path": "src/app.py",
+      "line": 7,
+      "algorithm": "SHA-1",
+      "primitive": "hash",
+      "classification": "weakened",
+      "rule": "py-hashlib",
+      "evidence": "SHA-1"
+    },
+    {
+      "kind": "code",
+      "path": "src/app.py",
+      "line": 8,
+      "algorithm": "MD5",
+      "primitive": "hash",
+      "classification": "weakened",
+      "rule": "py-hashlib-new",
+      "evidence": "MD5"
+    },
+    {
+      "kind": "code",
+      "path": "src/main.go",
+      "line": 19,
+      "algorithm": "RSA",
+      "parameter": "2048",
+      "primitive": "public-key-encryption",
+      "classification": "quantum-vulnerable",
+      "rule": "go-rsa-generate",
+      "evidence": "rsa.GenerateKey(rand.Reader, 2048"
+    },
+    {
+      "kind": "code",
+      "path": "src/main.go",
+      "line": 21,
+      "algorithm": "EC",
+      "parameter": "P-256",
+      "primitive": "unknown",
+      "classification": "quantum-vulnerable",
+      "rule": "go-elliptic-curve",
+      "evidence": "elliptic.P256()"
+    },
+    {
+      "kind": "code",
+      "path": "src/main.go",
+      "line": 21,
+      "algorithm": "ECDSA",
+      "primitive": "signature",
+      "classification": "quantum-vulnerable",
+      "rule": "go-ecdsa",
+      "evidence": "ecdsa.GenerateKey("
+    },
+    {
+      "kind": "code",
+      "path": "src/main.go",
+      "line": 22,
+      "algorithm": "Ed25519",
+      "primitive": "signature",
+      "classification": "quantum-vulnerable",
+      "rule": "go-ed25519",
+      "evidence": "ed25519.GenerateKey("
+    },
+    {
+      "kind": "code",
+      "path": "src/main.go",
+      "line": 23,
+      "algorithm": "AES",
+      "primitive": "symmetric-cipher",
+      "classification": "unknown",
+      "rule": "go-aes",
+      "evidence": "aes.NewCipher("
+    },
+    {
+      "kind": "code",
+      "path": "src/main.go",
+      "line": 24,
+      "algorithm": "MD5",
+      "primitive": "hash",
+      "classification": "weakened",
+      "rule": "go-md5",
+      "evidence": "md5.New("
+    },
+    {
+      "kind": "code",
+      "path": "src/main.go",
+      "line": 25,
+      "algorithm": "SHA-1",
+      "primitive": "hash",
+      "classification": "weakened",
+      "rule": "go-sha1",
+      "evidence": "sha1.New("
+    },
+    {
+      "kind": "code",
+      "path": "src/main.go",
+      "line": 26,
+      "algorithm": "SHA-256",
+      "primitive": "hash",
+      "classification": "quantum-resistant",
+      "rule": "go-sha256",
+      "evidence": "sha256.New("
+    },
+    {
+      "kind": "code",
+      "path": "src/main.go",
+      "line": 27,
+      "algorithm": "ML-KEM",
+      "parameter": "768",
+      "primitive": "kem",
+      "classification": "post-quantum",
+      "rule": "go-mlkem",
+      "evidence": "mlkem.GenerateKey768("
+    },
+    {
+      "kind": "code",
+      "path": "src/main.go",
+      "line": 28,
+      "algorithm": "X25519",
+      "primitive": "key-exchange",
+      "classification": "quantum-vulnerable",
+      "rule": "go-tls-group",
+      "evidence": "X25519"
+    },
+    {
+      "kind": "code",
+      "path": "src/main.go",
+      "line": 28,
+      "algorithm": "X25519MLKEM768",
+      "primitive": "key-exchange",
+      "classification": "hybrid",
+      "rule": "go-tls-group",
+      "evidence": "X25519MLKEM768"
+    },
+    {
+      "kind": "code",
+      "path": "src/tls.c",
+      "line": 5,
+      "algorithm": "RSA",
+      "primitive": "public-key-encryption",
+      "classification": "quantum-vulnerable",
+      "rule": "openssl-evp-pkey",
+      "evidence": "RSA"
+    },
+    {
+      "kind": "code",
+      "path": "src/tls.c",
+      "line": 6,
+      "algorithm": "SHA-1",
+      "primitive": "hash",
+      "classification": "weakened",
+      "rule": "openssl-evp-md",
+      "evidence": "SHA-1"
+    },
+    {
+      "kind": "code",
+      "path": "src/tls.c",
+      "line": 7,
+      "algorithm": "AES",
+      "parameter": "128",
+      "primitive": "symmetric-cipher",
+      "classification": "weakened",
+      "rule": "openssl-evp-aes",
+      "evidence": "EVP_aes_128_cbc("
+    }
+  ],
+  "warnings": []
+}
