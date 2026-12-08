@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"math"
 	"os"
 	"path/filepath"
 	"sort"
@@ -143,7 +144,13 @@ func readEntry(e walkEntry, maxSize int64) ([]byte, error) {
 	if !st.Mode().IsRegular() || (e.info != nil && !os.SameFile(e.info, st)) {
 		return nil, errChanged
 	}
-	data, err := io.ReadAll(io.LimitReader(f, maxSize+1))
+	// Read one byte past the cap to tell "exactly maxSize" from "larger".
+	// maxSize+1 would overflow for math.MaxInt64 and read nothing.
+	limit := maxSize
+	if limit < math.MaxInt64 {
+		limit++
+	}
+	data, err := io.ReadAll(io.LimitReader(f, limit))
 	if err != nil {
 		return nil, err
 	}
