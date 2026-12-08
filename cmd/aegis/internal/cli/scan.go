@@ -71,7 +71,7 @@ func runScan(args []string, stdout, stderr io.Writer) int {
 	}
 	pos, err := parseCheckArgs(fs, args)
 	if err != nil {
-		fmt.Fprintf(stderr, "aegis scan: %v\n\n%s", err, scanUsage)
+		fmt.Fprintf(stderr, "aegis scan: %s\n\n%s", scan.Printable(oneLineErr(err)), scanUsage)
 		return ExitUsage
 	}
 	if len(pos) != 1 {
@@ -79,23 +79,23 @@ func runScan(args []string, stdout, stderr io.Writer) int {
 		return ExitUsage
 	}
 	if *format != "table" && *format != "json" && *format != "cyclonedx" {
-		fmt.Fprintf(stderr, "aegis scan: invalid --format %q (want table, json or cyclonedx)\n", *format)
+		fmt.Fprintf(stderr, "aegis scan: invalid --format %s (want table, json or cyclonedx)\n", scan.Printable(strconv.Quote(*format)))
 		return ExitUsage
 	}
 	threshold, err := scan.ParseFailOn(*failOn)
 	if err != nil {
-		fmt.Fprintf(stderr, "aegis scan: %v\n", err)
+		fmt.Fprintf(stderr, "aegis scan: %s\n", scan.Printable(oneLineErr(err)))
 		return ExitUsage
 	}
 	size, err := parseSize(*maxSize)
 	if err != nil {
-		fmt.Fprintf(stderr, "aegis scan: %v\n", err)
+		fmt.Fprintf(stderr, "aegis scan: %s\n", scan.Printable(oneLineErr(err)))
 		return ExitUsage
 	}
 
 	res, err := scan.Run(pos[0], scan.Options{MaxFileSize: size, RulesDir: *rulesDir, DisplayRoot: pos[0], ToolVersion: Version})
 	if err != nil {
-		fmt.Fprintf(stderr, "aegis scan: not scanned: %s\n", oneLineErr(err))
+		fmt.Fprintf(stderr, "aegis scan: not scanned: %s\n", scan.Printable(oneLineErr(err)))
 		return ExitNotRun
 	}
 
@@ -104,7 +104,7 @@ func runScan(args []string, stdout, stderr io.Writer) int {
 	if *output != "" {
 		f, err = os.Create(*output)
 		if err != nil {
-			fmt.Fprintf(stderr, "aegis scan: not scanned: cannot write %s\n", oneLineErr(err))
+			fmt.Fprintf(stderr, "aegis scan: not scanned: cannot write %s\n", scan.Printable(oneLineErr(err)))
 			return ExitNotRun
 		}
 		out = f
@@ -123,7 +123,7 @@ func runScan(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	if err != nil {
-		fmt.Fprintf(stderr, "aegis scan: cannot write output: %s\n", oneLineErr(err))
+		fmt.Fprintf(stderr, "aegis scan: cannot write output: %s\n", scan.Printable(oneLineErr(err)))
 		return ExitNotRun
 	}
 	if threshold.Exceeds(res) {
