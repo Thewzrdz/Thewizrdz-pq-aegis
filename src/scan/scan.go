@@ -2,8 +2,8 @@ package scan
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
-	"os"
 	"sort"
 	"time"
 )
@@ -43,7 +43,11 @@ func RunWith(rs *RuleSet, root string, opts Options) (*Result, error) {
 	}
 	skipped := w.skipped
 	for _, e := range w.files {
-		data, err := os.ReadFile(e.abs)
+		data, err := readEntry(e, opts.MaxFileSize)
+		if errors.Is(err, errTooLarge) {
+			skipped[SkipTooLarge]++
+			continue
+		}
 		if err != nil {
 			res.Warnings = append(res.Warnings, fmt.Sprintf("%s: %s", e.rel, oneLine(err.Error())))
 			continue
