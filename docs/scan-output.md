@@ -15,7 +15,7 @@ aegis scan [--format table|json|cyclonedx] [--output FILE] [--fail-on vulnerable
 | X.509 certificates in PEM (`CERTIFICATE`) or DER | Parsed with `crypto/x509`. | Subject, issuer, public key algorithm and size or curve, signature algorithm, validity dates, expired flag, SHA-256 fingerprint. |
 | Certificate requests, public keys (`PUBLIC KEY`, `RSA PUBLIC KEY`) | Parsed. | Type, algorithm, size or curve. |
 | Private keys (PKCS#1, PKCS#8, SEC1, OpenSSH, DER) | Parsed only far enough to learn the type; the key is dropped. | Type `private-key`, algorithm, size or curve. **Never key material.** Encrypted keys are reported with the algorithm `unknown`; they are never decrypted. |
-| Source and config text | Pattern rules from `rules/`. | Rule id, line number, matched algorithm and parameter, a clipped evidence string. |
+| Source and config text | Pattern rules from `rules/`. | Rule id, line number, matched algorithm and parameter, and the source line as evidence (see `evidence` below). |
 
 DER is tried for files with the extensions `.der .cer .crt .key .p8 .pk8 .pub .csr` that contain no PEM header. Other binary files are skipped.
 
@@ -23,7 +23,11 @@ Source languages with rules: Go, Python, Java and Kotlin, C and C++ (OpenSSL), J
 
 ## What is skipped
 
-`.git`, `node_modules` and `vendor` directories; symbolic links (never followed, so a link cannot lead the scan out of the tree); files that are not regular files; files larger than `--max-file-size` (default 5 MiB); files with a NUL byte in the first 8000 bytes that are not DER fixtures; lines longer than 4000 bytes. Each skip is counted in `summary.files_skipped`.
+`.git`, `node_modules` and `vendor` directories; symbolic links and Windows junctions (never followed, so a link cannot lead the scan out of the tree); files that are not regular files, such as FIFOs and devices; files larger than `--max-file-size` (default 5 MiB); files with a NUL byte in the first 8000 bytes that are not DER fixtures. Each skipped file is counted in `summary.files_skipped`.
+
+The size cap is enforced while reading, so a file that grows after it was listed is never read past the cap, and a file that is replaced by another file, a link or a FIFO between listing and reading is not read (a warning names it). The path given on the command line must itself be a directory or a regular file: a symbolic link, junction, FIFO or device as the root is an error (exit code 3), because following it would break the rule above and reading a FIFO could block.
+
+Lines longer than 4000 bytes (usually minified code or data) are not run through the pattern rules. Certificates and keys in the same file are still found. The scan adds a warning such as `app.min.js: 3 line(s) longer than 4000 bytes not scanned by the pattern rules (first at line 1)`, so the gap is visible.
 
 ## Classification
 
@@ -78,7 +82,7 @@ Finding:
 | `primitive` | string | `signature`, `key-exchange`, `public-key-encryption`, `kem`, `hash`, `symmetric-cipher`, `stream-cipher`, `authenticated-encryption`, `unknown`. For a certificate it is `signature`. |
 | `classification` | string | See above. |
 | `rule` | string | Rule id for `code` and `config` findings. |
-| `evidence` | string | The matched text, whitespace-collapsed and clipped to 100 bytes. Never present for keys or certificates. |
+| `evidence` | string | The source line that matched, with leading and trailing whitespace removed and runs of whitespace collapsed to one space. Runs of 40 or more base64 or hex characters are replaced by `[redacted]`, so a key, token or hash on the same line is not copied. A line longer than 120 characters is cut to a window around the match, at character (never mid-UTF-8) and, where possible, word boundaries, with `...` on each cut side. Never present for keys or certificates. |
 | `note` | string | A caveat, for example that a key is encrypted. |
 | `certificate` | object | For `kind` `certificate`: `subject`, `issuer`, `signature_algorithm`, `signature_family`, `signature_classification`, `public_key_algorithm`, `public_key_classification`, `public_key_bits`, `public_key_curve`, `not_before`, `not_after`, `expired`, `sha256_fingerprint`. |
 | `key` | object | For `kind` `key`: `type` (`private-key`, `public-key`, `certificate-request`) and `format` (PEM label or `DER`). |
@@ -90,7 +94,7 @@ Finding:
 | aegis | CycloneDX |
 |---|---|
 | Algorithm seen in code, config, a key or a certificate | `cryptoProperties.assetType` `algorithm`, one component per algorithm and parameter, `bom-ref` `alg:<name>`. `primitive` mapped to the CycloneDX enum (key exchange is `key-agree`, symmetric cipher is `block-cipher`). `parameterSetIdentifier` for sizes, `curve` for curves. |
-| Each place it was seen | `evidence.occurrences` with `location` (relative path), `line`, and `additionalContext` (rule id and matched text). |
+| Each place it was seen | `evidence.occurrences` with `location` (relative path), `line`, and `additionalContext` (rule id and evidence). |
 | Certificate | `assetType` `certificate` with subject, issuer, validity dates, and `signatureAlgorithmRef` and `subjectPublicKeyRef` pointing at algorithm components. |
 | Key, public key or request | `assetType` `related-crypto-material`, with `type`, `algorithmRef`, `size` and `format`. Never the key value. |
 | aegis classification | A `properties` entry `aegis:classification` (CycloneDX has no such field). |
