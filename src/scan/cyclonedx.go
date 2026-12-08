@@ -99,6 +99,10 @@ var cdxPrimitive = map[string]string{
 // set, from FIPS 204 table 1 (see docs/standards-verified.md).
 var mldsaQuantumLevel = map[string]int{"44": 2, "65": 3, "87": 5}
 
+// mlkemQuantumLevel is the NIST security category of each ML-KEM parameter
+// set, from NIST IR 8547 table 5 (see docs/standards-verified.md).
+var mlkemQuantumLevel = map[string]int{"512": 1, "768": 3, "1024": 5}
+
 // keySizeInBits lists the families whose numeric parameter is a key size in
 // bits.
 var keySizeInBits = map[string]bool{"RSA": true, "DSA": true, "DH": true}
@@ -125,6 +129,10 @@ func algComponent(family, param, primitive, class string) cdxComponent {
 		a.NISTQuantumLevel = &z
 	case family == "ML-DSA":
 		if l, ok := mldsaQuantumLevel[param]; ok {
+			a.NISTQuantumLevel = &l
+		}
+	case family == "ML-KEM":
+		if l, ok := mlkemQuantumLevel[param]; ok {
 			a.NISTQuantumLevel = &l
 		}
 	}

@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:cf2e81ea-ab46-5fe8-a5b9-9607d2f27b5d",
+  "serialNumber": "urn:uuid:bf327daf-f6e9-510e-a4c8-642c83ccde48",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-08T12:00:00Z",
@@ -531,7 +531,8 @@
         "assetType": "algorithm",
         "algorithmProperties": {
           "primitive": "kem",
-          "parameterSetIdentifier": "768"
+          "parameterSetIdentifier": "768",
+          "nistQuantumSecurityLevel": 3
         }
       },
       "evidence": {
