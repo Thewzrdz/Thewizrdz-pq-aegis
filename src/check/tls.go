@@ -90,6 +90,9 @@ type TLSDetails struct {
 	ClassicalHandshake Handshake    `json:"classical_handshake"`
 	HybridNegotiated   bool         `json:"hybrid_negotiated"`
 	Certificate        *Certificate `json:"certificate"`
+	// CAFile is the --ca-file path when extra trust anchors were used for
+	// the chain verification, empty otherwise.
+	CAFile string `json:"ca_file,omitempty"`
 }
 
 // Certificate classifications.
@@ -152,7 +155,7 @@ func certOIDs(c *x509.Certificate) (sig, key string) {
 	return sig, key
 }
 
-func describeCert(c *x509.Certificate, host string, inter []*x509.Certificate, now time.Time) *Certificate {
+func describeCert(c *x509.Certificate, host string, inter []*x509.Certificate, now time.Time, extra *x509.CertPool) *Certificate {
 	sigOID, keyOID := certOIDs(c)
 	out := &Certificate{
 		Subject:      c.Subject.String(),
@@ -195,7 +198,16 @@ func describeCert(c *x509.Certificate, host string, inter []*x509.Certificate, n
 	for _, ic := range inter {
 		pool.AddCert(ic)
 	}
+	// Verify against the system roots first. If that fails and extra trust
+	// anchors were given, try those alone: the result is "system roots plus
+	// extra roots" without relying on how each platform treats additions to
+	// the system pool. The error reported is the one for the system roots.
 	_, err := c.Verify(x509.VerifyOptions{DNSName: host, Intermediates: pool, CurrentTime: now})
+	if err != nil && extra != nil {
+		if _, err2 := c.Verify(x509.VerifyOptions{DNSName: host, Roots: extra, Intermediates: pool, CurrentTime: now}); err2 == nil {
+			err = nil
+		}
+	}
 	out.ChainVerified = err == nil
 	if err != nil {
 		out.ChainError = oneLine(err.Error())
@@ -225,32 +237,49 @@ func groupNames(ids []tls.CurveID) []string {
 	return out
 }
 
+// attemptResult is the outcome of one handshake attempt.
+type attemptResult struct {
+	hs    Handshake
+	leaf  *x509.Certificate
+	inter []*x509.Certificate
+	// ce is set for failures that mean the endpoint could not be examined
+	// (dial errors, timeouts, not TLS).
+	ce *CheckError
+	// hsTimeout is true when ce is a timeout after the TCP connection was
+	// made: the server never answered the ClientHello.
+	hsTimeout bool
+	// alert is true when hs.Error is a TLS alert sent by the server, which
+	// proves the peer speaks TLS.
+	alert bool
+}
+
 // attempt makes one ordinary handshake offering only groups, then closes.
-// A *CheckError is returned for failures that mean the endpoint could not be
-// examined (dial errors, timeouts, not TLS). Other handshake failures are
-// recorded in Handshake.Error.
-func attempt(t Target, groups []tls.CurveID, opts Options) (Handshake, *x509.Certificate, []*x509.Certificate, *CheckError) {
-	hs := Handshake{OfferedGroups: groupNames(groups)}
+// Failures other than those in attemptResult.ce are recorded in
+// Handshake.Error. minVersion is the lowest TLS version the client accepts.
+func attempt(t Target, groups []tls.CurveID, minVersion uint16, opts Options) attemptResult {
+	r := attemptResult{hs: Handshake{OfferedGroups: groupNames(groups)}}
 	timeout := opts.timeout()
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 
 	if isInvalidName(t.Host) {
-		return hs, nil, nil, classify(t.String(), timeout, invalidNameError(t.Host))
+		r.ce = classify(t.String(), timeout, invalidNameError(t.Host))
+		return r
 	}
 	var d net.Dialer
 	conn, err := d.DialContext(ctx, "tcp", t.String())
 	if err != nil {
-		return hs, nil, nil, classify(t.String(), timeout, err)
+		r.ce = classify(t.String(), timeout, err)
+		return r
 	}
 	defer conn.Close()
 
 	cfg := &tls.Config{
 		CurvePreferences: groups,
-		// Verification is done by hand below so that facts are collected
-		// even when the chain is invalid.
+		// Verification is done by hand in describeCert so that facts are
+		// collected even when the chain is invalid.
 		InsecureSkipVerify: true,
-		MinVersion:         tls.VersionTLS12,
+		MinVersion:         minVersion,
 	}
 	if net.ParseIP(t.Host) == nil {
 		cfg.ServerName = t.Host
@@ -260,22 +289,29 @@ func attempt(t Target, groups []tls.CurveID, opts Options) (Handshake, *x509.Cer
 	if err := c.HandshakeContext(ctx); err != nil {
 		var rhe tls.RecordHeaderError
 		if isTimeout(err) || errors.As(err, &rhe) {
-			return hs, nil, nil, classify(t.String(), timeout, err)
+			r.ce = classify(t.String(), timeout, err)
+			r.hsTimeout = isTimeout(err)
+			r.hs.Error = r.ce.Message
+			return r
 		}
-		hs.Error = oneLine(err.Error())
-		return hs, nil, nil, nil
+		// crypto/tls reports an alert received from the peer as a
+		// *net.OpError with Op "remote error".
+		var oe *net.OpError
+		r.alert = errors.As(err, &oe) && oe.Op == "remote error"
+		r.hs.Error = oneLine(err.Error())
+		return r
 	}
 	st := c.ConnectionState()
 	id := uint16(st.CurveID)
-	hs.Succeeded = true
-	hs.NegotiatedGroup = GroupName(id)
-	hs.NegotiatedGroupID = &id
-	hs.TLSVersion = tlsVersionName(st.Version)
-	hs.CipherSuite = tls.CipherSuiteName(st.CipherSuite)
-	if len(st.PeerCertificates) == 0 {
-		return hs, nil, nil, nil
+	r.hs.Succeeded = true
+	r.hs.NegotiatedGroup = GroupName(id)
+	r.hs.NegotiatedGroupID = &id
+	r.hs.TLSVersion = tlsVersionName(st.Version)
+	r.hs.CipherSuite = tls.CipherSuiteName(st.CipherSuite)
+	if len(st.PeerCertificates) > 0 {
+		r.leaf, r.inter = st.PeerCertificates[0], st.PeerCertificates[1:]
 	}
-	return hs, st.PeerCertificates[0], st.PeerCertificates[1:], nil
+	return r
 }
 
 // CheckTLS runs the hybrid and classical handshakes against t.
@@ -294,15 +330,23 @@ func CheckTLS(t Target, opts Options) (*Result, error) {
 		return notChecked(t, "tls", opts, ce), ce
 	}
 
-	hh, hleaf, hinter, ce := attempt(t, hybridGroups, opts)
-	if ce != nil {
-		return fail(ce)
+	// The hybrid ClientHello is larger than a classical one and some
+	// middleboxes drop it. A dial failure ends the check, but a timeout
+	// after the connection was made is recorded, and the classical attempt
+	// still runs so the two cases can be told apart.
+	hyb := attempt(t, hybridGroups, tls.VersionTLS12, opts)
+	if hyb.ce != nil && !hyb.hsTimeout {
+		return fail(hyb.ce)
 	}
-	ch, cleaf, cinter, ce := attempt(t, classicalGroups, opts)
-	if ce != nil {
-		return fail(ce)
+	// TLS 1.0 and 1.1 are accepted here only so that a server that supports
+	// nothing newer is reported as NOT-READY with its version instead of as
+	// "not a TLS service". They are never part of a PQ-READY result.
+	cla := attempt(t, classicalGroups, tls.VersionTLS10, opts)
+	if cla.ce != nil {
+		return fail(cla.ce)
 	}
-	if !hh.Succeeded && !ch.Succeeded {
+	hh, ch := hyb.hs, cla.hs
+	if !hh.Succeeded && !ch.Succeeded && !(hyb.alert && cla.alert) {
 		ce := &CheckError{
 			Kind: KindNotService, Target: t.String(),
 			Message: fmt.Sprintf("no TLS handshake completed with %s (hybrid: %s; classical: %s)", t, hh.Error, ch.Error),
@@ -310,16 +354,24 @@ func CheckTLS(t Target, opts Options) (*Result, error) {
 		return fail(ce)
 	}
 
-	d := &TLSDetails{HybridHandshake: hh, ClassicalHandshake: ch}
+	d := &TLSDetails{HybridHandshake: hh, ClassicalHandshake: ch, CAFile: opts.CAFile}
 	res.TLS = d
 	d.HybridNegotiated = hh.Succeeded && hh.NegotiatedGroupID != nil && IsHybridGroup(*hh.NegotiatedGroupID)
 
-	leaf, inter := hleaf, hinter
+	if !hh.Succeeded && !ch.Succeeded {
+		// Both handshakes failed, but both with a TLS alert from the
+		// server: it speaks TLS and offers nothing this tool can complete.
+		res.Verdict = NotReady
+		res.VerdictReason = fmt.Sprintf("the server answered both handshakes with a TLS alert, so it speaks TLS but supports no TLS 1.2 or newer handshake this check could complete (hybrid: %s; classical: %s)", hh.Error, ch.Error)
+		return res, nil
+	}
+
+	leaf, inter := hyb.leaf, hyb.inter
 	if leaf == nil {
-		leaf, inter = cleaf, cinter
+		leaf, inter = cla.leaf, cla.inter
 	}
 	if leaf != nil {
-		d.Certificate = describeCert(leaf, t.Host, inter, opts.now())
+		d.Certificate = describeCert(leaf, t.Host, inter, opts.now(), opts.ExtraRoots)
 	} else {
 		res.Notes = append(res.Notes, "certificate: not checked (the server presented no certificate)")
 	}
@@ -328,6 +380,10 @@ func CheckTLS(t Target, opts Options) (*Result, error) {
 	}
 
 	res.Verdict, res.VerdictReason = tlsVerdict(d)
+	if hyb.hsTimeout && ch.Succeeded {
+		res.Verdict = NotReady
+		res.VerdictReason = fmt.Sprintf("the hybrid ClientHello got no answer within %s while a classical handshake succeeded (likely a middlebox or server that mishandles large ClientHellos)", opts.timeout())
+	}
 	if d.Certificate != nil && d.Certificate.Classification == ClassUnknown {
 		res.Notes = append(res.Notes, "certificate algorithm not identified: signature OID "+d.Certificate.SignatureOID+", public key OID "+d.Certificate.PublicKeyOID)
 	}
@@ -340,6 +396,9 @@ func tlsVerdict(d *TLSDetails) (Verdict, string) {
 		if d.HybridHandshake.Succeeded {
 			return NotReady, "the hybrid-only handshake completed but did not negotiate a hybrid group (" + d.HybridHandshake.NegotiatedGroup + ")"
 		}
+		if cv := d.ClassicalHandshake.TLSVersion; d.ClassicalHandshake.Succeeded && (cv == "TLS 1.0" || cv == "TLS 1.1" || cv == "TLS 1.2") {
+			return NotReady, "the server negotiated " + cv + " at best; hybrid key exchange needs TLS 1.3 (the X25519MLKEM768 handshake failed: " + d.HybridHandshake.Error + ")"
+		}
 		return NotReady, "the handshake offering only X25519MLKEM768 failed: " + d.HybridHandshake.Error
 	}
 	if d.Certificate == nil {
@@ -347,7 +406,17 @@ func tlsVerdict(d *TLSDetails) (Verdict, string) {
 	}
 	switch d.Certificate.Classification {
 	case ClassPostQuantum:
-		return PQReady, "hybrid key exchange negotiated and the leaf certificate key and signature use ML-DSA"
+		// PQ-READY needs a certificate a client would trust. An expired
+		// leaf, or one that does not chain to a trusted root for this host
+		// name, proves nothing about readiness: anyone can mint a
+		// self-signed ML-DSA certificate.
+		switch {
+		case d.Certificate.Expired:
+			return Partial, "hybrid key exchange negotiated and the leaf certificate uses ML-DSA, but the certificate is expired; not counted as PQ-READY"
+		case !d.Certificate.ChainVerified:
+			return Partial, "hybrid key exchange negotiated and the leaf certificate uses ML-DSA, but the certificate chain did not verify for this host (" + d.Certificate.ChainError + "); not counted as PQ-READY"
+		}
+		return PQReady, "hybrid key exchange negotiated and the leaf certificate key and signature use ML-DSA, with a chain that verified for this host and is not expired"
 	case ClassClassical:
 		return Partial, "hybrid key exchange negotiated; the leaf certificate uses classical algorithms (" + d.Certificate.PublicKeyAlgorithm + ", " + d.Certificate.SignatureAlgorithm + ")"
 	case ClassMixed:

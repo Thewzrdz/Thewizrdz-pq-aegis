@@ -1,6 +1,7 @@
 package check
 
 import (
+	"crypto/x509"
 	"fmt"
 	"net"
 	"strconv"
@@ -121,6 +122,14 @@ type Options struct {
 	Timeout time.Duration
 	// SSH forces an SSH check regardless of port.
 	SSH bool
+	// ExtraRoots, when non-nil, holds trust anchors accepted IN ADDITION to
+	// the system roots when the TLS leaf certificate chain is verified. A
+	// chain is verified if it verifies against the system roots or against
+	// ExtraRoots. nil means system roots only.
+	ExtraRoots *x509.CertPool
+	// CAFile is the path ExtraRoots was loaded from. It is only reported in
+	// the output (TLSDetails.CAFile); the library never reads it.
+	CAFile string
 	// Now overrides the clock for tests.
 	Now func() time.Time
 }
