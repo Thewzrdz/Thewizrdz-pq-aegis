@@ -3,7 +3,7 @@
   "tool": "aegis test",
   "scanned_at": "2026-12-08T12:00:00Z",
   "root": "tree",
-  "rules_loaded": 67,
+  "rules_loaded": 68,
   "summary": {
     "files_scanned": 16,
     "files_skipped": {},

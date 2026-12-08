@@ -91,7 +91,7 @@
    "files": [
     "*.go"
    ],
-   "pattern": "\\btls\\.(X25519MLKEM768|CurveP256|CurveP384|CurveP521|X25519)\\b",
+   "pattern": "\\btls\\.(X25519MLKEM768|SecP256r1MLKEM768|SecP384r1MLKEM1024|CurveP256|CurveP384|CurveP521|X25519)\\b",
    "name_group": 1
   },
   {
@@ -638,9 +638,27 @@
     "*.yml",
     "*.yaml"
    ],
-   "pattern": "\\bopenssl\\s+genrsa\\b(?:[^\\n]*?\\s(\\d{3,5})\\b)?",
+   "pattern": "\\bopenssl\\s+genrsa\\b(?:[^\\n]*?\\s(\\d{3,5})(?:$|[\\s;&|)]))?",
    "algorithm": "RSA",
    "param_group": 1
+  },
+  {
+   "id": "shell-openssl-genpkey",
+   "description": "openssl genpkey command",
+   "kind": "code",
+   "files": [
+    "*.sh",
+    "Makefile",
+    "makefile",
+    "*.mk",
+    "Dockerfile",
+    "Dockerfile.*",
+    "*.yml",
+    "*.yaml"
+   ],
+   "pattern": "\\bopenssl\\s+genpkey\\b[^\\n]*?-algorithm\\s+([\\w-]+)(?:[^\\n]*?rsa_keygen_bits:(\\d+))?",
+   "name_group": 1,
+   "param_group": 2
   },
   {
    "id": "shell-openssl-newkey-rsa",
