@@ -74,3 +74,38 @@ func TestCycloneDXKeySizeIsBitsOnly(t *testing.T) {
 		}
 	}
 }
+
+// ML-KEM parameter sets carry their NIST security category (NIST IR 8547
+// table 5: ML-KEM-512, -768 and -1024 are categories 1, 3 and 5). On main
+// ML-KEM had no nistQuantumSecurityLevel while ML-DSA did.
+func TestCycloneDXMLKEMLevel(t *testing.T) {
+	root := t.TempDir()
+	put(t, root, "a.go", "package a\n\nfunc f() {\n\tk, _ := mlkem.GenerateKey768()\n\tj, _ := mlkem.GenerateKey1024()\n}\n")
+	res, err := Run(root, Options{Now: fixedNow})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b bytes.Buffer
+	if err := WriteCycloneDX(&b, res, "test"); err != nil {
+		t.Fatal(err)
+	}
+	validateCDX(t, b.Bytes())
+	var bom cdxBOM
+	if err := json.Unmarshal(b.Bytes(), &bom); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]int{"ML-KEM-768": 3, "ML-KEM-1024": 5}
+	for _, c := range bom.Components {
+		w, ok := want[c.Name]
+		if !ok {
+			continue
+		}
+		delete(want, c.Name)
+		if a := c.CryptoProperties.Algorithm; a == nil || a.NISTQuantumLevel == nil || *a.NISTQuantumLevel != w {
+			t.Errorf("%s: nistQuantumSecurityLevel %v, want %d", c.Name, a.NISTQuantumLevel, w)
+		}
+	}
+	if len(want) != 0 {
+		t.Errorf("components missing: %v", want)
+	}
+}
