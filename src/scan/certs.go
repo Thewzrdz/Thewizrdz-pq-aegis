@@ -239,30 +239,30 @@ var opensshFamily = map[string]keyDesc{
 	"ecdsa-sha2-nistp521": {family: "ECDSA", param: "P-521", bits: 521, curve: "P-521"},
 }
 
-// pemLine returns the 1-based line number of byte offset off in data.
-func pemLine(data []byte, off int) int { return 1 + bytes.Count(data[:off], []byte{'\n'}) }
-
 // scanPEM finds every PEM block in data and returns findings and warnings.
 // Key bytes are parsed to learn the type and are then dropped; nothing from
 // a private key block is copied into a finding or a warning.
 func (rs *RuleSet) scanPEM(rel string, data []byte, now time.Time) ([]Finding, []string) {
 	var out []Finding
 	var warns []string
-	marker := []byte("-----BEGIN ")
-	pos := 0
-	for pos < len(data) {
-		i := bytes.Index(data[pos:], marker)
-		if i < 0 {
+	// pem.Decode skips malformed blocks itself and returns the next valid
+	// one, so it is called once per block on the unread rest. Restarting it
+	// at every "-----BEGIN " marker, or counting lines from the start of the
+	// file for every block, made the work quadratic in the number of markers.
+	rest := data
+	line, counted := 1, 0
+	for len(rest) > 0 {
+		blk, after := pem.Decode(rest)
+		if blk == nil {
 			break
 		}
-		start := pos + i
-		blk, rest := pem.Decode(data[start:])
-		if blk == nil {
-			pos = start + len(marker)
-			continue
-		}
-		pos = len(data) - len(rest)
-		line := pemLine(data, start)
+		// The block starts at the last BEGIN marker before its end.
+		consumed := len(data) - len(after)
+		start := bytes.LastIndex(data[len(data)-len(rest):consumed], []byte("-----BEGIN "))
+		start += len(data) - len(rest)
+		line += bytes.Count(data[counted:start], []byte{'\n'})
+		counted = start
+		rest = after
 		fs, w := rs.pemBlock(rel, line, blk, now)
 		out = append(out, fs...)
 		if w != "" {
