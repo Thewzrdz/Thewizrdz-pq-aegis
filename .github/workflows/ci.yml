@@ -27,6 +27,11 @@ jobs:
           fi
       - name: go vet
         run: go vet ./...
+      - name: staticcheck
+        # staticcheck 2026.2.2
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 
   test:
     name: test (${{ matrix.os }})
@@ -46,6 +51,12 @@ jobs:
       - name: go test (windows)
         if: runner.os != 'Linux'
         run: go test ./...
+      - name: fuzz smoke (linux)
+        if: runner.os == 'Linux'
+        run: |
+          for f in FuzzParseKexInit FuzzReadPacket FuzzReadBanner; do
+            go test ./src/check -run '^$' -fuzz "^${f}\$" -fuzztime=10s
+          done
 
   secret-scan:
     name: secret-scan
