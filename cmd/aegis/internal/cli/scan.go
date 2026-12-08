@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -47,8 +48,10 @@ func parseSize(s string) (int64, error) {
 		mult, t = 1<<30, t[:len(t)-1]
 	}
 	n, err := strconv.ParseInt(t, 10, 64)
-	if err != nil || n <= 0 {
-		return 0, fmt.Errorf("invalid --max-file-size %q (want a positive number of bytes, optionally with k, m or g)", s)
+	if err != nil || n <= 0 || n > math.MaxInt64/mult {
+		// The last check catches overflow: 99999999999g used to wrap to a
+		// negative number, which Run silently replaced with the default.
+		return 0, fmt.Errorf("invalid --max-file-size %q (want a positive number of bytes, optionally with k, m or g, below 8 EiB)", s)
 	}
 	return n * mult, nil
 }
