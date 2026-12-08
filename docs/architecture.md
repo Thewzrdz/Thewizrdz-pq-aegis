@@ -4,8 +4,8 @@
 
 | # | Stage | Module | Repo | State |
 |---|---|---|---|---|
-| 1 | Discovery | crypto inventory scanner (`scan`) | this repo | not built yet |
-| 2 | Correlation | classifier (part of `scan`) | this repo | not built yet |
+| 1 | Discovery | crypto inventory scanner (`scan`) | this repo | built for v0.2.0, not yet released |
+| 2 | Correlation | classifier (part of `scan`) | this repo | built for v0.2.0, not yet released |
 | 3 | Validation | PQ readiness checker (`check`) | this repo | released in v0.1.0 |
 | 4 | Prioritization | harvest-now-decrypt-later scorer (`score`) | this repo | not built yet |
 | 5 | Remediation | migration mapper (`map`) plus patch drafter | `map` in this repo; patch drafter in the private repo | not built yet |
@@ -47,5 +47,7 @@ The patch drafter in stage 5 is in the private repo; only the mapper is here.
 | `aegis map` | `src/mapper` |
 
 The directory is `mapper` and not `map` because `map` is a Go keyword and cannot be a package name. The CLI subcommand is still `aegis map`.
+
+`aegis scan` writes its stage output with `--output FILE`: the JSON form (`--format json`, documented in [scan-output.md](scan-output.md)) or the CycloneDX 1.6 CBOM (`--format cyclonedx`). The next stage reads that file. Stages 1 and 2 are one command: the classifier runs inside `scan` and its answer is part of each finding.
 
 Command dispatch lives in `cmd/aegis/internal/cli` so it can be tested without running a process.

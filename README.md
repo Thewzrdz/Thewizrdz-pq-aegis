@@ -4,14 +4,14 @@
 
 ## Status
 
-**Early release (v0.1.0). Only `aegis check` works.** `scan`, `score` and `map` print "not implemented yet" and exit with code 2. `aegis version` and `aegis --help` also work. The first tagged release is v0.1.0; it has no prebuilt binaries, so build from source.
+**Pre-release. `aegis check` (released in v0.1.0) and `aegis scan` (built for v0.2.0, not yet released) work.** `score` and `map` print "not implemented yet" and exit with code 2. `aegis version` and `aegis --help` also work. The only tagged release is v0.1.0, which has no `scan`; there are no prebuilt binaries, so build from source.
 
 ## Milestones
 
 | Version | Milestone | State |
 |---|---|---|
 | v0.1.0 | `check`: tell whether an endpoint is post-quantum ready | released |
-| v0.2.0 | `scan`: build a crypto inventory (CBOM) from a path | not built yet |
+| v0.2.0 | `scan`: build a crypto inventory (CBOM) from a path | built, awaiting release |
 | v0.3.0 | `score`: rank findings by harvest-now-decrypt-later risk | not built yet |
 | v0.4.0 | `map`: turn ranked findings into a migration plan | not built yet |
 | v0.5.0 | CVE rule set: match dependencies against known CVEs | not built yet |
@@ -84,13 +84,57 @@ Exit codes: 0 ran and the threshold was not hit; 1 verdict at or worse than `--f
 
 The JSON fields are documented in [docs/check-output.md](docs/check-output.md). Endpoints checked live while building this are recorded in [tests/fixtures/endpoints.md](tests/fixtures/endpoints.md). The recording at the top of this section shows three real runs; how it was made is in [docs/demo/README.md](docs/demo/README.md).
 
+## Quick start: `aegis scan`
+
+```
+aegis scan .
+aegis scan --format json -o aegis-scan.json ./src
+aegis scan --format cyclonedx -o cbom.json .
+aegis scan --fail-on vulnerable /etc/ssl; echo $?
+```
+
+`aegis scan <path>` walks a directory (or reads one file) and lists the cryptography it finds: X.509 certificates, certificate requests and keys in PEM or DER files, and crypto API calls and settings in Go, Python, Java and Kotlin, C and C++, JavaScript and TypeScript, shell, Dockerfile and YAML, and nginx, Apache, OpenSSH and OpenSSL config. Every finding is classified `quantum-vulnerable`, `weakened`, `unknown`, `hybrid`, `quantum-resistant` or `post-quantum`. It only reads files. Private key bytes are never written to any output.
+
+Sample output, copied from a run on 2026-12-08 on the test fixtures in `tests/fixtures/scan/testdata/tree` (most rows omitted here):
+
+```
+$ aegis scan tests/fixtures/scan/testdata/tree
+Root:      tests/fixtures/scan/testdata/tree
+Scanned:   16 files
+Findings:  53 (quantum-vulnerable 29, weakened 11, unknown 2, hybrid 3, quantum-resistant 7, post-quantum 1)
+
+LOCATION                        CLASSIFICATION      ALGORITHM          PRIMITIVE                 DETAIL
+certs/rsa2048.crt.pem:1         quantum-vulnerable  RSA-2048           signature                 certificate CN=aegis-test-rsa2048,O=aegis test fixtures (not real), signature SHA256-RSA, expires 2036-01-01
+conf/nginx.conf:6               quantum-vulnerable  ECDH-P-256         key-exchange              nginx-ssl-ecdh-curve
+conf/nginx.conf:6               quantum-vulnerable  X25519             key-exchange              nginx-ssl-ecdh-curve
+conf/nginx.conf:6               hybrid              X25519MLKEM768     key-exchange              nginx-ssl-ecdh-curve
+conf/sshd_config:2              quantum-vulnerable  DH                 key-exchange              sshd-algorithm-list
+conf/sshd_config:2              weakened            SHA-1              hash                      sshd-algorithm-list
+conf/sshd_config:2              quantum-vulnerable  X25519             key-exchange              sshd-algorithm-list
+conf/sshd_config:2              hybrid              X25519MLKEM768     key-exchange              sshd-algorithm-list
+src/Crypto.java:9               weakened            3DES               symmetric-cipher          java-cipher
+src/main.go:19                  quantum-vulnerable  RSA-2048           public-key-encryption     go-rsa-generate: rsa.GenerateKey(rand.Reader, 2048
+src/main.go:27                  post-quantum        ML-KEM-768         kem                       go-mlkem: mlkem.GenerateKey768(
+src/main.go:28                  quantum-vulnerable  X25519             key-exchange              go-tls-group
+src/main.go:28                  hybrid              X25519MLKEM768     key-exchange              go-tls-group
+```
+
+Flags: `--format table|json|cyclonedx` (default table; `cyclonedx` writes a CycloneDX 1.6 CBOM), `--output FILE` or `-o FILE`, `--fail-on vulnerable|weakened|never` (default never), `--max-file-size SIZE` (default 5m), `--rules DIR` (extra detection rules).
+
+Exit codes: 0 scanned and the threshold was not hit; 1 a finding is at or worse than `--fail-on`; 2 usage error; 3 the scan could not run.
+
+**Limits.** `scan` is pattern matching on file contents, not data-flow analysis. It sees that `rsa.GenerateKey` appears on a line, not whether that code runs or what size a variable holds. It does not read compiled binaries, archives or dependency manifests. Expect false positives (a string or comment that looks like an API call, a test file) and misses (code that builds the algorithm name at run time). The classification of AES, SHA-2 and the legacy algorithms is a project judgement, not a NIST statement; each catalog entry names its basis. The full list is in [docs/scan-output.md](docs/scan-output.md).
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
 - [`check` output and JSON schema](docs/check-output.md)
+- [`scan` output, JSON schema, CBOM mapping and limits](docs/scan-output.md)
+- [Detection rules format](rules/README.md)
 - [Scoring (stub)](docs/scoring.md)
 - [Verified standards](docs/standards-verified.md)
 - [Language decision](docs/adr/0001-language.md)
+- [`scan` design decisions](docs/adr/0002-scan-design.md)
 - [Example config (draft)](aegis.example.yaml)
 - [Security policy](SECURITY.md)
 
