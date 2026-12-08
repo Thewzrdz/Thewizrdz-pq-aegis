@@ -135,3 +135,20 @@ func TestParseSize(t *testing.T) {
 		}
 	}
 }
+
+// Sizes that are not a positive count of bytes, or that overflow int64, are
+// usage errors. On main 99999999999g wrapped to a negative number and
+// 17179869184g to 0, and the scan silently used the 5 MiB default.
+func TestParseSizeRejectsBadAndOverflowingSizes(t *testing.T) {
+	for _, in := range []string{"", "0", "-1", "1.5m", "k", "99999999999g", "17179869184g", "9223372036854775807k", "9223372036854775808"} {
+		if got, err := parseSize(in); err == nil {
+			t.Errorf("parseSize(%q) = %d, want an error", in, got)
+		}
+	}
+	if got, err := parseSize("8589934591g"); err != nil || got != 8589934591<<30 {
+		t.Errorf("largest g value: %d, %v", got, err)
+	}
+	if code, _, _ := run("scan", "--max-file-size", "99999999999g", fixtureTree); code != 2 {
+		t.Errorf("overflowing --max-file-size: exit %d, want 2", code)
+	}
+}
