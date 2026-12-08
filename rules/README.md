@@ -64,11 +64,11 @@ An unknown family is reported as `unknown`, never as safe.
 | `files` | Glob patterns (Go `path.Match` syntax) matched case-insensitively against the file's base name, or against its relative path if the glob contains `/`. |
 | `pattern` | A Go (RE2) regular expression, run on each line separately. Lines longer than 4000 bytes are skipped. For config rules, anchor with `^\s*` so a commented-out line does not match. |
 | `algorithm` | Report this catalog family for every match. Set this or `name_group`, not both. |
-| `name_group` | Capture group holding a name or a list of names (a cipher string, an SSH algorithm list, a Java transformation). Each recognised name becomes a finding; names that start with `!` or `-` are exclusions and are skipped. |
+| `name_group` | Capture group holding a name or a list of names (a cipher string, an SSH algorithm list, a Java transformation). Each recognised name becomes a finding; names that start with `!` or `-` are exclusions and are skipped. An OpenSSH list that starts with `-` removes every name in it, so the `sshd-algorithm-list` pattern does not match such a list at all. |
 | `param` | A fixed parameter, such as `"2048"`. |
 | `param_group` | Capture group holding the parameter. A number is kept; a curve name is made canonical; anything else (a variable name) is dropped so it is never reported as a size. |
 
-To add a rule: add it to `code.json` or `config.json`, add one matching sample line to `samples` in `src/scan/rules_test.go` (a test fails if a rule has no sample), and run `go test ./...`.
+To add a rule: add it to `code.json` or `config.json`, add one matching sample line to `samples` in `src/scan/rules_test.go` (a test fails if a rule has no sample), add lines it must not match to `negativeSamples` in `src/scan/rules_negative_test.go`, and run `go test ./...`.
 
 Private key files and certificates are not rule-driven: they are parsed by `src/scan/certs.go`.
 
