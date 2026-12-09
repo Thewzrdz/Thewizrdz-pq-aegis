@@ -1,5 +1,9 @@
 # Thewizrdz-pq-aegis
 
+[![CI](https://github.com/Thewzrdz/Thewizrdz-pq-aegis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Thewzrdz/Thewizrdz-pq-aegis/actions/workflows/ci.yml)
+
+[![Go Reference](https://pkg.go.dev/badge/github.com/Thewzrdz/Thewizrdz-pq-aegis.svg)](https://pkg.go.dev/github.com/Thewzrdz/Thewizrdz-pq-aegis)
+
 `aegis` finds cryptography that a quantum computer will break, ranks it by real risk, and plans the migration. It is a command line tool with four subcommands: `check`, `scan`, `score` and `map`.
 
 ## Status
