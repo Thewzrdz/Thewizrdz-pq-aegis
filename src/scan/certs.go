@@ -206,13 +206,15 @@ func opensshKeyType(der []byte) string {
 		if len(b) < 4 {
 			return nil
 		}
-		n := binary.BigEndian.Uint32(b)
-		if uint64(n) > uint64(len(b)-4) {
+		// The bounds are computed in uint64: in uint32, 4+n wraps for a
+		// length near 2^32 and the slice expression panics.
+		end := 4 + uint64(binary.BigEndian.Uint32(b))
+		if end > uint64(len(b)) {
 			b = nil
 			return nil
 		}
-		s := b[4 : 4+n]
-		b = b[4+n:]
+		s := b[4:end]
+		b = b[end:]
 		return s
 	}
 	str() // cipher name

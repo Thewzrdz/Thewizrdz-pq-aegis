@@ -4,6 +4,8 @@ All notable changes are recorded here.
 
 ## Unreleased
 
+- Fix (`scan`): an `OPENSSH PRIVATE KEY` block with a string length near 2^32 no longer makes the scan panic. The length was added to 4 in uint32 arithmetic, which wrapped. Reaching it needs a PEM block of more than 4 GiB, so a `--max-file-size` far above the default.
+
 ## v0.2.0 - 2026-12-08
 
 - Fix (`check`): `PQ-READY` now needs a leaf certificate that verified for the host name and is not expired. A self-signed, untrusted or expired ML-DSA certificate gives `PARTIAL` with a reason naming the problem. New `--ca-file FILE` adds trust anchors to the system roots for private CAs; the table shows it and the JSON gets the additive field `tls.ca_file`. `schema_version` stays `"1"`: no field is removed or renamed and the verdict values are unchanged; the stricter `PQ-READY` rule is a bug fix. See `docs/adr/0003-pq-ready-requires-trusted-certificate.md`.
