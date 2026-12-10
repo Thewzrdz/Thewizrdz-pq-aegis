@@ -141,7 +141,7 @@ func writeJSON(w io.Writer, res *check.Result) {
 // loadCAFile reads a PEM bundle of trust anchors. It is an error if the file
 // cannot be read or holds no certificate.
 func loadCAFile(path string) (*x509.CertPool, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) // #nosec G304 -- path is the --ca-file the user passed
 	if err != nil {
 		return nil, err
 	}

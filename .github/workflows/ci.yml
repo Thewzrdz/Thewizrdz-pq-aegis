@@ -3,7 +3,6 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
 
 permissions:
   contents: read
@@ -14,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -25,6 +26,8 @@ jobs:
             echo "$out"
             exit 1
           fi
+      - name: go mod verify
+        run: go mod verify
       - name: go vet
         run: go vet ./...
       - name: staticcheck
@@ -32,6 +35,9 @@ jobs:
         run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
       - name: govulncheck
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+      - name: gosec
+        # testdata holds scanner inputs that use weak crypto on purpose.
+        run: go run github.com/securego/gosec/v2/cmd/gosec@v2.30.0 -exclude-dir=testdata ./...
 
   test:
     name: test (${{ matrix.os }})
@@ -42,6 +48,8 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -69,6 +77,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Install gitleaks (open-source CLI, no license needed)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -78,11 +87,41 @@ jobs:
           echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
       - name: Scan full git history
-        run: ./gitleaks git --redact --verbose .
+        run: ./gitleaks git --redact --log-opts="--all" --verbose .
+
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: No env or private key files in the tree
+        # The only key-like files allowed are the public test fixtures in
+        # tests/fixtures/scan/testdata/tree/certs (certificates, one CSR and
+        # one public key, written by tests/fixtures/scan/gen_certs.go).
+        run: |
+          hits=$(git ls-files | grep -iE '(^|/)\.env($|\.)|\.(pem|key|p12|pfx|der|crt|cer|csr|p8|pk8)$|id_rsa|id_ed25519' \
+            | grep -v '^tests/fixtures/scan/testdata/tree/certs/' || true)
+          if [ -n "$hits" ]; then echo "Committed env or key files:"; echo "$hits"; exit 1; fi
+          if git grep -nE -e '-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY-----'; then
+            echo "A tracked file holds a PEM private key"; exit 1
+          fi
+          for f in tests/fixtures/scan/testdata/tree/certs/*.der; do
+            openssl x509 -inform der -in "$f" -noout -subject
+          done
+          echo "none"
+      - name: YAML lint
+        run: |
+          pipx run yamllint==1.38.0 --strict -d "{extends: relaxed, rules: {line-length: disable}}" .
+      - name: Workflow static analysis (zizmor)
+        run: pipx run zizmor==1.33.1 --offline .github/workflows
+      - name: SECURITY.md has a private reporting link
+        run: grep -F "https://github.com/${GITHUB_REPOSITORY}/security/advisories/new" SECURITY.md
 
   ci:
     name: ci
-    needs: [lint, test, secret-scan]
+    needs: [lint, test, secret-scan, security]
     if: always()
     runs-on: ubuntu-latest
     steps:

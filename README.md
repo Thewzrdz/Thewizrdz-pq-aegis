@@ -6,9 +6,22 @@
 
 `aegis` finds cryptography that a quantum computer will break, ranks it by real risk, and plans the migration. It is a command line tool with four subcommands: `check`, `scan`, `score` and `map`.
 
+Run it (needs Go 1.27.5 or newer; on Windows the binary is `aegis.exe`):
+
+```
+git clone https://github.com/Thewzrdz/Thewizrdz-pq-aegis.git
+cd Thewizrdz-pq-aegis
+go build ./cmd/aegis
+./aegis check cloudflare.com
+```
+
+`./aegis scan .` inventories the cryptography in a folder instead.
+
 ## Status
 
-**Pre-release. `aegis check` (released in v0.1.0) and `aegis scan` (released in v0.2.0) work.** `score` and `map` print "not implemented yet" and exit with code 2. `aegis version` and `aegis --help` also work. The only tagged release is v0.1.0, which has no `scan`; there are no prebuilt binaries, so build from source.
+**Pre-release. `aegis check` (released in v0.1.0) and `aegis scan` (released in v0.2.0) work.** `score` and `map` print "not implemented yet" and exit with code 2. `aegis version` and `aegis --help` also work. The tagged releases are v0.1.0 and v0.2.0; there are no prebuilt binaries, so build from source. Not built yet: `score`, `map` and the CVE rule set (milestones below).
+
+Security self-assessment and its evidence: [SECURITY-AUDIT.md](SECURITY-AUDIT.md).
 
 ## Milestones
 

@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report vulnerabilities in this project privately, using GitHub private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability**. Do not open a public issue for a security problem.
+Please report vulnerabilities in this project privately, using GitHub private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability**, or go straight to https://github.com/Thewzrdz/Thewizrdz-pq-aegis/security/advisories/new. Do not open a public issue for a security problem.
 
 The project is maintained by Thewizrdz (owner: Sebastian Perez).
 

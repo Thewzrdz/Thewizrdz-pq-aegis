@@ -278,7 +278,7 @@ func attempt(t Target, groups []tls.CurveID, minVersion uint16, opts Options) at
 		CurvePreferences: groups,
 		// Verification is done by hand in describeCert so that facts are
 		// collected even when the chain is invalid.
-		InsecureSkipVerify: true,
+		InsecureSkipVerify: true, // #nosec G402 -- describeCert verifies chain and host name; no application data is sent
 		MinVersion:         minVersion,
 	}
 	if net.ParseIP(t.Host) == nil {
